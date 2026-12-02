@@ -85,7 +85,7 @@ public sealed class SettingsData
     public bool HideInFullscreen { get; set; } = true;
     /// <summary>Screen captures, recordings and screen sharing see through the notch (you still see it).</summary>
     public bool HideFromCapture { get; set; } = true;
-    public int HoverDelayMs { get; set; } = 140;
+    public int HoverDelayMs { get; set; } = 60;
     /// <summary>The notch opens and closes without the spring's overshoot.</summary>
     public bool CalmMotion { get; set; }
     public bool UseArtworkAccent { get; set; } = true;

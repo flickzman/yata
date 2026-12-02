@@ -19,12 +19,12 @@ public sealed record SystemSample(double Cpu, double? Gpu, ulong RamUsed, ulong 
 }
 
 /// <summary>
-/// CPU, GPU, RAM and standby memory, sampled every couple of seconds from Windows' own performance
+/// CPU, GPU, RAM and standby memory, sampled every second from Windows' own performance
 /// counters. All local: nothing is sent anywhere. Sampled off the UI thread; only the result is posted.
 /// </summary>
 public sealed class SystemStatsService
 {
-    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
     private readonly Dispatcher _dispatcher;
     private readonly AppStore _store;

@@ -115,6 +115,8 @@ public partial class MainWindow : Window
     // Where the mouse was when the hover wait (re)started; it must stay about here to open the notch.
     private Point _hoverFrom;
     private const double HoverRestDistance = 8;
+    // Fork: snappier than upstream (350 ms), still long enough to forgive a mouse that slips off the edge.
+    private const int CollapseDelayMs = 180;
     private bool _peeking;
     private bool _animating;
     // --timings: note when the first frame of an opening is drawn (how fast the notch responds).
@@ -608,7 +610,7 @@ public partial class MainWindow : Window
         TasksPage.EndTyping();
         ExitKeyboardMode();
         if (!NotchHost.IsMouseOver)
-            ScheduleExpanded(false, 350);
+            ScheduleExpanded(false, CollapseDelayMs);
     }
 
     // ---- Hover / expand -------------------------------------------------------------
@@ -663,7 +665,7 @@ public partial class MainWindow : Window
     {
         SetPeeking(false);
         if (!_seeking && !TasksPage.HasDraft)
-            ScheduleExpanded(false, 350);
+            ScheduleExpanded(false, CollapseDelayMs);
     }
 
     /// <summary>
@@ -675,7 +677,7 @@ public partial class MainWindow : Window
         if (!_expanded || _dropHinting || _seeking || _hoverTimer.IsEnabled || DateTime.Now < _pinnedUntil ||
             TasksPage.HasDraft || ShelfPage.IsDraggingOut || IsCursorOverNotch())
             return;
-        ScheduleExpanded(false, 350);
+        ScheduleExpanded(false, CollapseDelayMs);
     }
 
     private bool IsCursorOverNotch()
@@ -865,10 +867,11 @@ public partial class MainWindow : Window
     {
         var (stiffness, damping) = (_expanded, Settings.CalmMotion) switch
         {
-            (true, false) => (380.0, 0.72),
-            (true, true) => (420.0, 1.0),
-            (false, false) => (520.0, 0.86),
-            (false, true) => (600.0, 1.0),
+            // Fork: stiffer springs settle in roughly 60% of upstream's time, keeping a small overshoot.
+            (true, false) => (620.0, 0.78),
+            (true, true) => (700.0, 1.0),
+            (false, false) => (820.0, 0.9),
+            (false, true) => (900.0, 1.0),
         };
         foreach (var spring in new[] { _width, _height, _radius, _expand })
         {
@@ -1101,7 +1104,7 @@ public partial class MainWindow : Window
 
     private bool _statsShown;
 
-    /// <summary>Text only changes every 2 s; the notch is re-laid out only when stats appear or go.</summary>
+    /// <summary>Text changes once a second; the notch is re-laid out only when stats appear or go.</summary>
     private void UpdateStats()
     {
         if (_stats.Current is SystemSample s)
