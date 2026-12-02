@@ -30,6 +30,29 @@
         </Grid>
 
         <!-- Not connected, connecting, nothing today: Yata with one line and at most one action -->
+        <!-- Fork: one line to add an event on the selected day; Enter saves it to the main calendar -->
+        <StackPanel x:Name="AddPanel" Grid.Column="2" VerticalAlignment="Bottom" Visibility="Collapsed">
+            <TextBlock x:Name="AddError" FontSize="11" Margin="12,0,12,4" TextWrapping="Wrap" Visibility="Collapsed"
+                       Foreground="{DynamicResource TextSecondary}"/>
+            <Border Height="34" CornerRadius="14" Background="{DynamicResource SubtleFill}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="AddPlaceholder" Margin="12,0" VerticalAlignment="Center" FontSize="12" IsHitTestVisible="False"
+                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPlaceholder}"/>
+                    <TextBox x:Name="AddInput" Margin="9,0" VerticalAlignment="Center" FontSize="13"
+                             Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimary}"
+                             CaretBrush="{DynamicResource TextPrimary}" SelectionBrush="{DynamicResource SelectionHighlight}"
+                             MaxLength="200" PreviewMouseLeftButtonDown="OnAddMouseDown" KeyDown="OnAddKeyDown"
+                             TextChanged="OnAddTextChanged" LostKeyboardFocus="OnAddLostFocus"/>
+                    <Button x:Name="AddButton" Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="13"
+                            Margin="0,0,2,0" Content="&#xE710;" ToolTip="{x:Static y:Strings.Agenda_AddEvent}" Click="OnAddClick"/>
+                </Grid>
+            </Border>
+        </StackPanel>
+
         <StackPanel x:Name="EmptyState" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
             <local:RavenSprite x:Name="EmptyRaven" PixelSize="2" HorizontalAlignment="Center" Opacity="0.7"/>
             <TextBlock x:Name="EmptyText" Margin="0,4,0,0" FontSize="13" TextAlignment="Center" TextWrapping="Wrap"

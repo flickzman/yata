@@ -103,6 +103,9 @@ public sealed class GoogleAuth
     public const string TasksScope = "https://www.googleapis.com/auth/tasks";
     public static readonly string[] CalendarScopes = { CalendarListScope, EventsScope };
     public static readonly string[] TasksScopes = { TasksScope };
+    /// <summary>Fork: adding events from the Agenda. Asked for only the first time one is added.</summary>
+    public const string EventsWriteScope = "https://www.googleapis.com/auth/calendar.events";
+    public static readonly string[] CalendarWriteScopes = { EventsWriteScope };
 
     private const string AuthorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth";
     private const string TokenUrl = "https://oauth2.googleapis.com/token";

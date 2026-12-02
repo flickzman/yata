@@ -220,6 +220,8 @@ public partial class MainWindow : Window
         StartupTimings.Mark("services");
         TasksPage.KeyboardRequested += EnterKeyboardMode;
         TasksPage.KeyboardReleased += ExitKeyboardMode;
+        AgendaPage.KeyboardRequested += EnterKeyboardMode;
+        AgendaPage.KeyboardReleased += ExitKeyboardMode;
         Deactivated += OnDeactivated;
 
         _ambientRaven = new RavenAnimator(AmbientRaven);
@@ -606,6 +608,7 @@ public partial class MainWindow : Window
     {
         // Clicked elsewhere while typing: give focus back and close like a normal mouse-out.
         TasksPage.EndTyping();
+        AgendaPage.EndTyping();
         ExitKeyboardMode();
         if (!NotchHost.IsMouseOver)
             ScheduleExpanded(false, CollapseDelayMs);
@@ -662,7 +665,7 @@ public partial class MainWindow : Window
     private void OnNotchMouseLeave(object sender, MouseEventArgs e)
     {
         SetPeeking(false);
-        if (!_seeking && !TasksPage.HasDraft)
+        if (!_seeking && !(TasksPage.HasDraft || AgendaPage.HasDraft))
             ScheduleExpanded(false, CollapseDelayMs);
     }
 
@@ -673,7 +676,7 @@ public partial class MainWindow : Window
     private void CollapseIfCursorLeft()
     {
         if (!_expanded || _dropHinting || _seeking || _hoverTimer.IsEnabled || DateTime.Now < _pinnedUntil ||
-            TasksPage.HasDraft || ShelfPage.IsDraggingOut || IsCursorOverNotch())
+            (TasksPage.HasDraft || AgendaPage.HasDraft) || ShelfPage.IsDraggingOut || IsCursorOverNotch())
             return;
         ScheduleExpanded(false, CollapseDelayMs);
     }
@@ -754,6 +757,7 @@ public partial class MainWindow : Window
             _titleReveal.Stop();
             TitleMarquee.Stop();
             TasksPage.EndTyping();
+            AgendaPage.EndTyping();
             EndDropHint();
         }
         ScheduleClock();

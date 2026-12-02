@@ -70,6 +70,45 @@ public sealed class GoogleCalendar
     public bool IsFetching => _fetching;
 
     /// <summary>"Sync now" or the ↻ in the Agenda tab: reads Google at once, unless it just did.</summary>
+    /// <summary>Fork: whether the access already lets Yata add events.</summary>
+    public bool CanWrite => _account.Has(GoogleAuth.CalendarWriteScopes);
+
+    /// <summary>
+    /// Fork: adds an event to the primary calendar, asking Google for write access the first time.
+    /// Returns null when it worked, or what went wrong.
+    /// </summary>
+    public async Task<string?> AddEventAsync(QuickEvent ev)
+    {
+        if (Status != CalendarStatus.Connected || _simulated)
+            return Strings.Agenda_SignedOut;
+        if (!CanWrite && !await _account.ConnectAsync(GoogleAuth.CalendarWriteScopes, Strings.Calendar_AskWritePermission))
+            return _account.Error ?? Strings.Calendar_AskWritePermission;
+        try
+        {
+            await _account.Auth.SendAsync(HttpMethod.Post, Api + "calendars/primary/events", ev.ToJson(), CancellationToken.None);
+            Log.Info("calendar", "Evento criado pelo notch");
+            _nextFetch = DateTime.MinValue;
+            await RefreshAsync();
+            return null;
+        }
+        catch (GoogleAuthException ex)
+        {
+            Log.Warn("calendar", "Acesso ao Google recusado ao criar evento", ex);
+            _account.Lost(ex);
+            return ex.Message;
+        }
+        catch (GoogleApiException ex)
+        {
+            Log.Warn("calendar", "Google recusou o evento", ex);
+            return Strings.Agenda_AddFailed;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            Log.Warn("calendar", "Sem conexão ao criar evento", ex);
+            return Strings.Calendar_NoConnection;
+        }
+    }
+
     public Task RefreshNowAsync() =>
         Status == CalendarStatus.Connected && _manual.TryPass() ? RefreshAsync() : Task.CompletedTask;
 

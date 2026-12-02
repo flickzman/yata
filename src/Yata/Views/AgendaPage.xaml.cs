@@ -35,6 +35,24 @@ public partial class AgendaPage : UserControl
     // Months outside the calendar's regular fetch, read when browsed to; dropped when the calendar changes.
     private readonly Dictionary<DateTime, IReadOnlyList<CalendarEvent>> _months = new();
     private readonly HashSet<DateTime> _loading = new();
+    private bool _adding;
+
+    /// <summary>Fork: the add box wants the keyboard (the notch normally never takes it).</summary>
+    public event Action? KeyboardRequested;
+
+    /// <summary>Typing is over (event added, Escape, or focus left the box).</summary>
+    public event Action? KeyboardReleased;
+
+    public bool IsTyping => AddInput.IsKeyboardFocused;
+
+    /// <summary>Half-typed text that would be lost if the notch closed now.</summary>
+    public bool HasDraft => IsTyping && AddInput.Text.Length > 0;
+
+    public void EndTyping()
+    {
+        if (IsTyping)
+            Keyboard.ClearFocus();
+    }
 
     public AgendaPage()
     {
@@ -97,6 +115,12 @@ public partial class AgendaPage : UserControl
             rows = BuildDayRows(EventsFor(_selected) ?? Array.Empty<CalendarEvent>(), _selected, now);
 
         List.ItemsSource = rows;
+        AddPanel.Visibility = connected ? Visibility.Visible : Visibility.Collapsed;
+        AddPlaceholder.Text = string.Format(Lang.Culture, Strings.Agenda_NewPlaceholder, _selected);
+        // The list and the empty message stop above the add box.
+        var above = new Thickness(0, 0, 0, connected ? 42 + (AddError.Visibility == Visibility.Visible ? AddError.ActualHeight + 4 : 0) : 0);
+        ListScroll.Margin = above;
+        EmptyState.Margin = above;
         ListScroll.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         EmptyState.Visibility = rows.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
         if (rows.Count == 0)
@@ -332,6 +356,79 @@ public partial class AgendaPage : UserControl
             }
         }
         return rows;
+    }
+
+    // ---- Adding events (fork) ------------------------------------------------------------
+
+    private void OnAddMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (IsTyping)
+            return;
+        KeyboardRequested?.Invoke();
+        AddInput.Focus();
+        e.Handled = true;
+    }
+
+    private void OnAddKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            _ = SubmitAsync();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            AddInput.Clear();
+            EndTyping();
+            e.Handled = true;
+        }
+    }
+
+    private void OnAddTextChanged(object sender, TextChangedEventArgs e)
+    {
+        AddPlaceholder.Visibility = AddInput.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (AddError.Visibility == Visibility.Visible)
+        {
+            AddError.Visibility = Visibility.Collapsed;
+            Refresh();
+        }
+    }
+
+    private void OnAddLostFocus(object sender, KeyboardFocusChangedEventArgs e) => KeyboardReleased?.Invoke();
+
+    private void OnAddClick(object sender, RoutedEventArgs e)
+    {
+        _ = SubmitAsync();
+        e.Handled = true;
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_calendar == null || _adding || QuickEvent.Parse(AddInput.Text, _selected) is not { } ev)
+            return;
+        _adding = true;
+        AddButton.IsEnabled = false;
+        try
+        {
+            string? error = await _calendar.AddEventAsync(ev);
+            if (error == null)
+            {
+                AddInput.Clear();
+                EndTyping();
+                AddError.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                AddError.Text = error; // The text stays, to try again.
+                AddError.Visibility = Visibility.Visible;
+            }
+        }
+        finally
+        {
+            _adding = false;
+            AddButton.IsEnabled = true;
+            Refresh();
+        }
     }
 
     private void OnEmptyButton(object sender, RoutedEventArgs e)

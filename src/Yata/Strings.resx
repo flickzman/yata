@@ -260,6 +260,10 @@
   <data name="Agenda_NextMonth" xml:space="preserve"><value>Next month</value></data>
   <data name="Agenda_BackToToday" xml:space="preserve"><value>Back to today</value></data>
   <data name="Agenda_NothingOn" xml:space="preserve"><value>Nothing on {0:dddd, MMMM d}</value></data>
+  <data name="Agenda_NewPlaceholder" xml:space="preserve"><value>Add on {0:ddd d MMM} · e.g. 18:30 Gym</value></data>
+  <data name="Agenda_AddEvent" xml:space="preserve"><value>Add event</value></data>
+  <data name="Agenda_AddFailed" xml:space="preserve"><value>Google didn't accept the event. Try again.</value></data>
+  <data name="Calendar_AskWritePermission" xml:space="preserve"><value>Allow Yata to add events so it can save this one.</value></data>
   <data name="Agenda_Free" xml:space="preserve"><value>Calendar clear today and tomorrow</value></data>
   <data name="Agenda_Tomorrow" xml:space="preserve"><value>Tomorrow</value></data>
   <data name="Agenda_AllDay" xml:space="preserve"><value>All day</value></data>

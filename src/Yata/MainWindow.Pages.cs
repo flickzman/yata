@@ -43,6 +43,7 @@ public partial class MainWindow
               : sender == TabShelf ? NotchPage.Shelf
               : NotchPage.Media;
         TasksPage.EndTyping();
+        AgendaPage.EndTyping();
         UpdateTargets();
         UpdateTasksShown();
 
