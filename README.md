@@ -2,34 +2,92 @@
 
 **English** · [Português](README.pt-BR.md)
 
-[![Downloads](https://img.shields.io/github/downloads/akaneni/yata/total?label=downloads)](https://github.com/akaneni/yata/releases)
+> **This is a personal fork of [akaneni/yata](https://github.com/akaneni/yata)** with extra features (system stats, a snappier notch, a month calendar you can add events to, hiding over maximized apps). Builds from this fork are **not the official Yata**: there are no installers or releases here, you build it from source (one command, see [Install this fork](#install-this-fork)). Everything else in Yata is by its original authors, under the MIT License. The official app and website are at **[getyata.app](https://getyata.app)**.
 
 ![Yata, a pixel-art raven, perched in front of a dithered sun](docs/yata-hero.png)
 
-A live notch at the top of the Windows screen, right below the camera: it shows what's playing, the time and your reminders, and gets out of the way when it isn't needed. Website: **[getyata.app](https://getyata.app)**.
+A live notch at the top of the Windows screen, right below the camera: it shows what's playing, the time and your reminders, and gets out of the way when it isn't needed.
 
 The name comes from **Yatagarasu** (八咫烏), the messenger and guide crow of Japanese mythology — a relative of Huginn and Muninn, the ravens who fly over the world and come back to tell what they saw. That's what Yata does: it sits up there and brings you the news.
 
 Open source, no account and no telemetry.
 
-**Local data:** tasks, the water log, focus time per day and shelf paths are kept in `%LOCALAPPDATA%\Yata\data.json`. A diagnostic log (errors and what each part of the app did, with no songs, tasks, events, paths or accounts) is kept in `%LOCALAPPDATA%\Yata\logs` for 7 days, for you to attach to an issue if you want.
+## What this fork adds
+
+Branch [`system-stats`](https://github.com/flickzman/yata/tree/system-stats).
+
+- **System stats**: CPU and RAM beside the idle clock; open the notch with nothing playing for the full line, `CPU 12% · GPU 30% · RAM 9.1 / 15.7 GB · Standby 3.2 GB`. GPU is the busiest engine of the busiest GPU, like Task Manager; **Standby** is the cached memory that tools like ISLC clear. Read once a second from Windows' own performance counters (`pdh.dll`) off the UI thread; nothing leaves the PC. Settings → **System** turns it off.
+- **Snappier notch**: opens 60 ms after the cursor reaches it, even while the mouse is still moving (upstream waited for it to rest, restarting the wait on every few pixels), and closes 120 ms after it leaves. Stiffer springs when Windows animations are on; with them off the notch snaps open on the very first frame.
+- **Month calendar**: the Agenda tab is a month grid like the Windows calendar flyout — today filled, a dot on every day with something on (multi-day events mark each day), ▲▼ or the mouse wheel to change month, the month's name to come back to today. Click a day to list its events beside the grid; on today it lists what's left today and the days after. This month and the next are always loaded; other months load when you open them.
+- **Add events from the notch**: a box under the day's events. Type and press Enter; it goes to your main Google calendar on the selected day:
+
+  | You type | You get |
+  |---|---|
+  | `18:30 Gym` | 18:30–19:30 (an hour by default) |
+  | `18h Gym`, `9.15 Dentist` | the same, other ways to write the time |
+  | `9-11 Class`, `18:30-20 Dinner` | with an end time |
+  | `22-1 Party` | ends after midnight |
+  | `Mum's birthday` | all day |
+
+  The first event asks Google, in the browser, to let Yata add events (`calendar.events`); reading works as before until then. Esc clears the box, and while something is typed the notch stays open.
+- **Hide over maximized apps**: the notch gets out of the way of tabs and title bars whenever a maximized window (Firefox, an editor…) is in front on its screen, and comes back the moment it's restored, minimized or another window takes the front. It reacts to Windows' window events instead of a once-a-second check. Settings → General:
+  - **Hide when an app is maximized** (on by default).
+  - **Show over these apps**: programs the notch stays visible over, maximized or full screen. Type a name (`code`, `spotify.exe`, a full path — any form works) or click one under *Seen maximized*, the apps Yata has noticed since it started.
+- **Your own Google key without rebuilding**: drop the OAuth client JSON downloaded from Google Cloud at `%LOCALAPPDATA%\Yata\google-client.json` and restart Yata (see [Google Calendar and Tasks](#google-calendar-and-tasks)).
+
+<p align="center"><img src="docs/screenshots/en/aberto-agenda.png" width="554" alt="The Agenda tab in this fork: a December month grid with today circled, and the day's events with Join buttons beside it, above a box to add an event"></p>
+
+## Install this fork
+
+Windows 10 (2004+) or 11, x64, and the **.NET 10 SDK**. No administrator rights needed; everything goes in your user folder.
+
+**With Claude Code**, paste this one line:
+
+```text
+Install my friend's Yata Notch fork on this Windows PC: if `dotnet --list-sdks` shows no 10.x SDK, install it with `winget install --id Microsoft.DotNet.SDK.10 -e --accept-source-agreements --accept-package-agreements`; then clone https://github.com/flickzman/yata.git (branch system-stats) into %LOCALAPPDATA%\YataFork\src (or git pull if it already exists), stop any running Yata.exe, run `dotnet publish src\Yata\Yata.csproj -c Release -o %LOCALAPPDATA%\YataFork\app` from the clone, create a Start Menu shortcut named "Yata" pointing to %LOCALAPPDATA%\YataFork\app\Yata.exe, launch it, and tell me to turn on "Start with Windows" in Yata's Settings (tray icon).
+```
+
+**By hand**, in PowerShell:
+
+```powershell
+winget install --id Microsoft.DotNet.SDK.10 -e
+git clone -b system-stats https://github.com/flickzman/yata.git "$env:LOCALAPPDATA\YataFork\src"
+dotnet publish "$env:LOCALAPPDATA\YataFork\src\src\Yata\Yata.csproj" -c Release -o "$env:LOCALAPPDATA\YataFork\app"
+& "$env:LOCALAPPDATA\YataFork\app\Yata.exe"
+```
+
+Then, in Settings (tray icon), turn on **Start with Windows**. Built on your own PC, it doesn't trip SmartScreen.
+
+**Updating**: paste the same line into Claude Code again, or `git pull` in the clone, close Yata from the tray and run the `dotnet publish` line again.
+
+> **Leave "new version notice" off** (Settings → Updates; it's off by default). It checks the *official* releases, and **Update and restart** would install the official Yata, without this fork's features.
+
+Your data lives in `%LOCALAPPDATA%\Yata`, the same folder as the official app, so switching between the two keeps your tasks, settings and Google access.
+
+## Google Calendar and Tasks
+
+The official installers carry Yata's Google sign-in key; source builds, this fork included, need your own. It's free and takes about ten minutes:
+
+1. In [Google Cloud Console](https://console.cloud.google.com): **New project** (`Yata`), then in **APIs & Services → Library** enable **Google Calendar API** and **Google Tasks API**.
+2. **Google Auth Platform → Get started**: app name `Yata`, your email, audience **External**.
+3. **Audience → Publish app**. Without it, only accounts listed under *Test users* can sign in ("Access blocked … 403 access_denied"), and Google signs you out every 7 days.
+4. **Clients → Create client → Desktop app → Download JSON**.
+5. Save that file as `%LOCALAPPDATA%\Yata\google-client.json` and restart Yata.
+6. Settings → Google → **Connect**. Google warns the app isn't verified (it's your own): **Advanced → Go to Yata**, then **Allow**.
+
+Friends can use the same JSON file in their own `%LOCALAPPDATA%\Yata` while the app is published. Full walkthrough, scopes and verification: [docs/google-calendar.md](docs/google-calendar.md) (in Portuguese).
+
+## Privacy
+
+**Local data:** tasks, the water log, focus time per day, shelf paths and settings (including the "show over these apps" list) are kept in `%LOCALAPPDATA%\Yata\data.json`. A diagnostic log (errors and what each part of the app did, with no songs, tasks, events, paths or accounts) is kept in `%LOCALAPPDATA%\Yata\logs` for 7 days.
+
+**System stats** and the **maximized-window check** are local only: performance counters, and the name of the program in front (`firefox`), which is compared with your exceptions and kept in memory for the *Seen maximized* list. Never stored or sent.
 
 **Network access:** only what you turn on, and nothing about the PC is sent:
 - lyrics lookup on [LRCLIB](https://lrclib.net) (an open, free service), sending only the artist, title and length of the song. Lyrics are cached in `%LOCALAPPDATA%\Yata\lyrics`. Can be turned off in Settings.
-- new version notice: **off by default**. When on, it checks GitHub's [public releases page](https://github.com/akaneni/yata/releases) once a day. **Check now** (Settings → Updates, or the tray menu) asks right away, on or off. Updating takes one click (**Update and restart** in Settings): the installer comes from GitHub and is checked against its published SHA-256 before it runs; once Yata is code-signed, it also has to carry the same publisher's signature.
+- new version notice: **off by default**, and best left off in this fork (see above). When on, it checks the official [public releases page](https://github.com/akaneni/yata/releases) once a day.
 - **weather** from [Open-Meteo](https://open-meteo.com) (open, no account or key), only if you turn it on: sends the chosen city's coordinates, rounded to ~1 km. The city search sends only the name you type.
-- **Google Calendar and Google Tasks**, only if you connect your account and allow each one: reading your calendars and today's and tomorrow's events, and syncing one task list, directly between the PC and Google. The access is encrypted with DPAPI in `%LOCALAPPDATA%\Yata\google.dat` and events stay in memory only. Details in [PRIVACY.md](PRIVACY.md).
-
-## Identity
-
-- **Minimal and monochrome**: black notch, white text; the album art's color is the only accent.
-- **Yata**: a 1-bit pixel-art raven (16×14), white on the notch's black. Hand-drawn in `Views/RavenSprite.cs`; the app icon is generated from the same sprite (`tools/make-icon.ps1`).
-- **Repertoire**: blinks, looks back, settles its feathers and, now and then, looks up, stretches a wing or hops; sleeps breathing slowly; caws when it brings a reminder, shakes off water when the water goal is reached and arrives with a letter when it brings the news.
-- **Logo**: "yata" in pixel letters on the raven's grid, with a 2 px stroke; the tail of the "y" goes down at the same angle as Yata's back, and Yata perches on the text's baseline. White, black and light/dark-theme versions in `docs/brand/`, generated by `tools/make-brand.ps1` from the sprite itself (along with the favicon and the site's link preview).
-- **Website type**: DotGothic16 for headings (pixel, with the 八咫烏), Geist for text and Geist Mono for details.
-- **Larger art** (README and installer): the same stroke at twice the resolution and with three legs, like the Yatagarasu of the myth, in front of a 1-bit dithered sun. Made with PhotoCraft from the ArtCraft suite (`tools/make-art.ps1`); the GIF below comes from the sprite itself and is encoded with EffectCraft (`tools/make-gif.ps1`).
-
-![Yata's repertoire in the notch](docs/yata.gif)
+- **Google Calendar and Google Tasks**, only if you connect your account and allow each one, directly between the PC and Google with your own OAuth client: reading your calendars and the events of this month and the next (plus any month you open in the grid), **adding the events you type** (only once you allow it, on the first one), and syncing one task list. The access is encrypted with DPAPI in `%LOCALAPPDATA%\Yata\google.dat`; events stay in memory only. Disconnect in Settings revokes it on Google. Details in [PRIVACY.md](PRIVACY.md) (written for the official app, which reads the calendar only).
 
 ## Screenshots
 
@@ -38,27 +96,28 @@ Open source, no account and no telemetry.
 <p align="center"><img src="docs/screenshots/en/aberto-foco.png" width="554" alt="The Focus tab: countdown, the task for the session, today against a 2-hour goal and the week"></p>
 <p align="center"><img src="docs/screenshots/en/aberto-tarefas.png" width="554" alt="The Tasks tab: tasks, one with a 3:30 PM reminder and one done"></p>
 
-Drawn by Yata itself, with sample content, by `tools/make-shots.ps1`; every state is in [docs/screenshots](docs/screenshots).
+Drawn by Yata itself, with sample content, by `tools/make-shots.ps1`; every state is in [docs/screenshots](docs/screenshots). Only the English Agenda screenshot shows this fork's month view; the rest are upstream's.
 
-## Features (v0.1)
+## Features
 
 - **Welcome**: the first time, Settings open with what the notch can do and the choices that are yours (water reminders, new version notice). The tray menu has **Open Yata**.
 - **English and Portuguese**: follows the Windows language (Portuguese on any Portuguese Windows, English everywhere else), or pick one in Settings → Language.
-- **Compact notch**: a clock when nothing is playing; album art, title and an animated equalizer when media is.
-- **Expands on hover** with a spring animation; collapses when the mouse leaves.
+- **Compact notch**: a clock when nothing is playing (with CPU and RAM beside it in this fork); album art, title and an animated equalizer when media is.
+- **Expands on hover** (60 ms in this fork, without waiting for the mouse to stop); collapses when the mouse leaves.
 - **Media player** for any app that uses the Windows media controls (Spotify, YouTube in the browser, etc.): album art, title, artist, a seekable progress bar, previous/play/next. With several players open, it follows the one that is **actually playing**; over the cover, **⇄** switches to the next one (until another starts playing) and **✕** takes the shown one off the notch until it plays again.
 - **Synced lyrics**: under the player in the open notch, three lines with the current one highlighted; clicking a line jumps to it. The compact notch shows the line being sung.
 - **System notices** in the compact notch: volume/mute, brightness, charger plugged/unplugged, low battery (20% and 10%), audio output change (headphones/speakers), Caps Lock, keyboard language change and network connection. The keyboard is read by polling its state, **with no hook** — the app never sees what you type.
+- **System stats** (fork): see [What this fork adds](#what-this-fork-adds).
 - **Camera and microphone in use**: an orange (microphone) or green (camera) dot in the closed notch and the apps' names in the open notch. The microphone comes from Windows audio sessions (Core Audio). The camera relies on the registry Windows kept up to version 25H2; on Windows 11 26H2 that data requires administrator rights, so there only the microphone is detected.
 - **Hide Yata** in the tray menu takes the whole notch off the screen (for a presentation or a screen recording); notices wait until it's back. Clicking it again, **Open Yata** or Ctrl+Alt+Y brings it back. Not kept across restarts.
 - **Ctrl+Alt+Y shortcut** opens and closes the notch from anywhere. **Ctrl+Alt+J** (off by default) goes to the window of the activity that needs you, and pressed again, to the next one. **Ctrl+Alt+M** (off by default) mutes the microphone in Windows, so every app hears silence; while muted, the microphone dot is hollow. All use `RegisterHotKey`: Windows reports only those combinations.
 - **Multiple displays**: choose in Settings which display the notch sits on; it respects each display's scaling.
 - **Tabs in the open notch**: Media, Calendar, Focus, Water, Tasks and Shelf.
-- **Calendar (Google)**: connect your Google account (OAuth, read-only) and choose which calendars appear. The tab shows today and tomorrow, highlights the ongoing event and has a **Join** button for Meet, Zoom and Teams calls. The closed notch shows "Standup in 8 min" in the 15 minutes before, and a notice (with sound) arrives a configurable few minutes before, plus another when the event starts. Declined invitations don't appear. To register the app with Google, see [docs/google-calendar.md](docs/google-calendar.md) (in Portuguese).
-- **Weather** (off by default): pick the city by name or, if you prefer, with a single reading of the Windows location (rounded to ~1 km right away, never stored precisely). No IP geolocation. 1-bit pixel-art icons in Yata's style. The closed notch shows the icon and temperature next to the clock; open with no music, it shows the condition, high/low and expected rain. A notice arrives when the chance of rain goes over 60% in the next 2 hours. Weather data: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
+- **Calendar (Google)**: connect your Google account and choose which calendars appear. In this fork the tab is a **month grid** with the selected day's events beside it and a box to **add events** (see above). It highlights the ongoing event and has a **Join** button for Meet, Zoom and Teams calls. The closed notch shows "Standup in 8 min" in the 15 minutes before, and a notice (with sound) arrives a configurable few minutes before, plus another when the event starts. Declined invitations don't appear.
+- **Weather** (off by default): pick the city by name or, if you prefer, with a single reading of the Windows location (rounded to ~1 km right away, never stored precisely). No IP geolocation. 1-bit pixel-art icons in Yata's style. The closed notch shows the icon and temperature next to the clock (when system stats are off; with both on, the stats take that spot and the weather shows in the open notch); open with no music, it shows the condition, high/low and expected rain. A notice arrives when the chance of rain goes over 60% in the next 2 hours. Weather data: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
 - **Focus (Pomodoro)**: 25 min of focus / 5 min break, a 15 min long break every 4 sessions, a sound at the end of each phase and a countdown in the compact notch. Explicit controls for each state: **Start**, **Pause**, **Resume**, **Stop** and **Skip break**; when paused, the ring dims and the time pulses gently (and the compact notch shows ⏸). Pick the task the session is for from the Tasks tab and tick it off right there; beside it, today's focus against a daily goal (2 h by default, in Settings) and the last 7 days.
 - **Water**: a daily goal, a +250 ml button, a chart of the last 7 days and an optional hourly reminder (8:00–22:00) until the goal is reached (off until you turn it on, on the welcome card or in Settings).
-- **Tasks**: a list with check/remove (a removal can be undone for a few seconds); a time at the end of the text ("Call Ana at 3pm", "Meeting 15:30", "ligar às 9h") becomes a reminder. Optionally syncs both ways with a **Google Tasks** list (Google keeps only the day; the reminder time stays in Yata). The notch takes keyboard focus only while you type and gives focus back to the previous window when you're done.
+- **Tasks**: a list with check/remove (a removal can be undone for a few seconds); a time at the end of the text ("Call Ana at 3pm", "Meeting 15:30", "ligar às 9h") becomes a reminder. Optionally syncs both ways with a **Google Tasks** list (Google keeps only the day; the reminder time stays in Yata). The notch takes keyboard focus only while you type (here or in the Agenda's add box) and gives focus back to the previous window when you're done.
 - **File shelf**: drag files or folders onto the notch to keep them and drag them back out into any app; double-click opens. Only the path is kept (nothing is copied), and deleted/moved items disappear on their own. Images get a thumbnail. "Clear" can also be undone for a few seconds.
 - **Yata (the companion)**, based on the time since the last mouse/keyboard input (`GetLastInputInfo` — only the time, never the content):
   - **Ambient mode** (2 min idle, nothing playing): the clock gives way to Yata perched, blinking, looking around and settling; at 10 min it naps.
@@ -67,54 +126,41 @@ Drawn by Yata itself, with sample content, by `tools/make-shots.ps1`; every stat
   - **Messenger**: reminders (tasks, water, focus, new version) arrive with Yata cawing in place of the icon; small wins get a celebration (a flight at the end of focus, a shake at the water goal).
   - **Automatic focus pause** after 5 min away (giving back the unattended time), unless media is playing.
   - **Demo** from the tray menu (or `Yata.exe --demo`) to see every state in ~30 s.
-- **Settings** (the gear in the notch, the menu or a double-click on the tray icon): language, start with Windows, hide in full screen, hover delay, album art color or black and white, lyrics on/off, each kind of notice, Pomodoro times, water goal and reminders, and Yata's behavior. Everything applies immediately.
+- **Settings** (the gear in the notch, the menu or a double-click on the tray icon): language, start with Windows, hide in full screen, hide when maximized and the apps to show over, hover delay, album art color or black and white, lyrics on/off, system stats, each kind of notice, Pomodoro times, water goal and reminders, and Yata's behavior. Everything applies immediately.
 - **Now, not at the next round**: **Check now** for a new version (Settings → Updates, or the tray menu, even with the daily check off); **↻** on the Agenda and Tasks tabs and **Sync now** in Settings read Google at once; **Refresh now** fetches the forecast. Each shows when it last ran, and a second click within 15 seconds doesn't go online again.
-- Reminders that arrive while the notch is open or in full screen wait and show up afterwards, one at a time, instead of being lost. A status blip (volume, Caps Lock) shows at once and the reminder it interrupted comes back right after.
+- Reminders that arrive while the notch is open, hidden or in full screen wait and show up afterwards, one at a time, instead of being lost. A status blip (volume, Caps Lock) shows at once and the reminder it interrupted comes back right after.
 - **Bubble beside the notch**: like the iPhone's island splitting in two, a second small notch, a pill with what it is on one end (the program's icon, the agent's logo) and how it's going on the other, carries what doesn't fit in the first: while music has the notch, the focus countdown (a ring emptying around the minutes left) and the next meeting move there, and so do other programs' activities. One at a time, by priority (what needs you, the meeting, focus, activities); hover it to see what it is and how many others are waiting. Clicking an activity takes you to the window it came from (the terminal where the agent asks for a permission, say), and you answer there. While the notch is open, the bubble grows into a second notch beside it that lists every activity, each with a way to its window and a way to dismiss it.
 - **Activities from other programs** (scripts, builds, AI agents): they can show their progress in the bubble with `yata-cli`. See [Activities](#activities) below. Can be turned off in Settings.
-- **Hides in full screen** (videos, games, presentations).
+- **Hides in full screen** (videos, games, presentations) and, in this fork, **over maximized windows**, except for the programs you list.
 - **Out of screen sharing and recordings**: in a Teams/Meet/Zoom call, an OBS stream or a screenshot, the notch isn't captured, so the next meeting, your tasks and your agent's project don't show up for others (you still see it). On by default; `--show` keeps the notch capturable for previews.
 - **The chime comes with the reminder**: a reminder held back by a game in full screen chimes when it shows, not in the middle of the match. No chime while the microphone is in use (a call) or Windows says not to disturb, and it can be turned off. A held reminder that's no longer true ("Daily in 5 min" after the meeting started) is dropped instead of shown late.
 - Doesn't steal focus and doesn't show in Alt+Tab or the taskbar. Quit from the tray icon.
 
-## Install
+## The official installer
 
-Download `Yata-Setup-x.y.z.exe` from [Releases](https://github.com/akaneni/yata/releases) (~3 MB). The installer:
-
-- installs for your user only, without asking for administrator rights;
-- if the **.NET 10 Desktop Runtime** is missing, downloads it straight from Microsoft, checks that Microsoft signed it, and installs it (that step asks for administrator rights);
-- offers to start with Windows and a desktop shortcut;
-- on uninstall, removes the app and the automatic start but **keeps your data** in `%LOCALAPPDATA%\Yata`.
-
-The installer isn't digitally signed yet, so Windows SmartScreen may warn on the first run: choose **More info**, then **Run anyway**. To check the file first:
-
-- **Checksum:** in PowerShell, `Get-FileHash .\Yata-Setup-x.y.z.exe` must match the line in the release's `SHA256SUMS.txt`.
-- **Provenance:** every installer is built by GitHub Actions from this repository and carries a build provenance attestation. With the [GitHub CLI](https://cli.github.com), `gh attestation verify Yata-Setup-x.y.z.exe --repo akaneni/yata` confirms which workflow run and commit built it.
-
-The SignPath Foundation, which signs open-source projects for free, declined Yata in October 2026 for lack of public visibility; Yata will apply again as it grows. See the [code signing policy](https://getyata.app/code-signing) and [docs/code-signing.md](docs/code-signing.md) (in Portuguese).
-
-## Requirements
-
-- Windows 10 (2004+) or 11, x64
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) to build
+For the official app without this fork's features, download `Yata-Setup-x.y.z.exe` from [akaneni/yata Releases](https://github.com/akaneni/yata/releases) (~3 MB). It installs for your user only, fetches the .NET 10 Desktop Runtime from Microsoft if it's missing, and can be checked with `Get-FileHash` against the release's `SHA256SUMS.txt` or with `gh attestation verify Yata-Setup-x.y.z.exe --repo akaneni/yata`. See the [code signing policy](https://getyata.app/code-signing) and [docs/code-signing.md](docs/code-signing.md) (in Portuguese).
 
 ## Build and run
+
+- Windows 10 (2004+) or 11, x64
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
 
 ```powershell
 dotnet run --project src/Yata
 ```
 
-Google Calendar and Tasks need your own OAuth client, which isn't in the repository. Without it, the rest of the app works normally. See [docs/google-calendar.md](docs/google-calendar.md).
+Without a Google key (`google-client.json`, see above) the rest of the app works normally.
 
-Automated tests (Pomodoro, lyrics, tasks, water, presence, player choice, version notice, calendar and translations, with a simulated clock and no network). They also run on GitHub Actions on every push:
+Automated tests (Pomodoro, lyrics, tasks, water, presence, player choice, version notice, calendar, translations and, in this fork, system stats, the month grid, typed events and app exceptions), with a simulated clock and no network. The same commands as upstream's CI:
 
 ```powershell
-dotnet test
+dotnet build -c Release -warnaserror
+dotnet test -c Release
 ```
 
 ### Activities
 
-Any script or program running as you on this PC can put an activity beside the notch with `yata-cli.exe`, installed next to `Yata.exe` (`%LOCALAPPDATA%\Programs\Yata`). The installer can add that folder to your PATH (an option, off by default) so `yata-cli` works from any terminal:
+Any script or program running as you on this PC can put an activity beside the notch with `yata-cli.exe`, which sits next to `Yata.exe` (in this fork's install, `%LOCALAPPDATA%\YataFork\app`; add that folder to your PATH to call `yata-cli` from any terminal):
 
 ```powershell
 yata-cli activity set build --title "Build" --text "compiling" --progress 40% --icon code
@@ -140,8 +186,8 @@ Yata can show what your coding agent is doing — **working**, **waiting for you
 
 **The easy way: Settings → AI agents.** One switch per agent found on the PC (Claude Code, Cursor, Codex). Yata adds its hooks to the agent's own settings file, next to whatever is there, keeps a copy of the file before each change (`.yata-backup`), and turning the switch off removes only what it added. New sessions pick it up. Also there:
 - **Claude Code in WSL → Choose…** lists the WSL distros that have Claude Code; check the ones you want. Each gets the same hooks, calling `yata-cli.exe` through `/mnt/c`, and a `yata-cli` link in `~/.local/bin` for the skill. A distro that can't reach Windows (no `/mnt/c` access) is listed but can't be turned on.
-- **yata-cli on PATH**, the same as the installer option (silent updates don't show it), for scripts and Codex.
-- Uninstalling Yata takes its hooks out of Claude Code, Cursor and Codex on Windows, so none is left pointing at a removed `yata-cli.exe`. WSL distros keep theirs: turn them off in Settings first.
+- **yata-cli on PATH**, for scripts and Codex.
+- Uninstalling the official Yata takes its hooks out of Claude Code, Cursor and Codex on Windows. This fork has no uninstaller: turn the switches off in Settings before deleting `%LOCALAPPDATA%\YataFork`.
 
 **By hand**, with `yata-cli` on PATH:
 
@@ -151,11 +197,13 @@ Yata can show what your coding agent is doing — **working**, **waiting for you
   /plugin install yata@yata
   ```
   Or add the hooks yourself: `yata-cli hook setup claude` prints them for `%USERPROFILE%\.claude\settings.json`. If the plugin is on, Settings shows Claude Code as on through it and leaves it alone.
-- **WSL by hand**: in the distro, `ln -s /mnt/c/Users/<you>/AppData/Local/Programs/Yata/yata-cli.exe ~/.local/bin/yata-cli`, then install the plugin in that distro's Claude Code.
+- **WSL by hand**: in the distro, link `yata-cli.exe` into `~/.local/bin/yata-cli` (via `/mnt/c/...`), then install the plugin in that distro's Claude Code.
 - **Cursor**: `yata-cli hook setup cursor` prints `%USERPROFILE%\.cursor\hooks.json`. Cursor has no event for "waiting for your approval", so it shows working and done. Yata only uses Cursor's fail-open events, never the ones that decide permissions.
 - **Codex**: `yata-cli hook setup codex` prints `%USERPROFILE%\.codex\hooks.json` (review and trust it with `/hooks`). Older Codex without hooks: `notify = ["yata-cli", "hook", "codex"]` in `config.toml` shows when a turn is done.
 
 **Skill**: so the agent puts its long tasks (builds, tests, deploys) in the notch on its own, `yata-cli skill install` copies a `SKILL.md` to `%USERPROFILE%\.claude\skills` (Claude Code, Cursor) and `%USERPROFILE%\.agents\skills` (Codex, Cursor). `yata-cli skill` prints it. The plugin already includes it for Claude Code.
+
+### Tools
 
 Open the notch on a tab without using the mouse, for N seconds (previews, screenshots and UI tests):
 
@@ -163,48 +211,42 @@ Open the notch on a tab without using the mouse, for N seconds (previews, screen
 Yata.exe --show focus 30     # focus | water | tasks | shelf | calendar | media
 ```
 
-Measure CPU, wake-ups, memory and startup time in fixed states (nothing playing, music with lyrics, open notch and Pomodoro). Each round uses a throwaway profile, a simulated song and no network, so your data and what you do on the PC during the measurement stay out of the numbers. A running Yata is closed and reopened at the end:
+Draw every state to PNG with sample content, in a throwaway profile (your data and Google access aren't touched; a running Yata is closed and reopened):
+
+```powershell
+./tools/make-shots.ps1 -Languages en -OutDir out\shots -SiteDir out\site
+```
+
+Measure CPU, wake-ups, memory and startup time in fixed states (nothing playing, music with lyrics, open notch and Pomodoro), also in a throwaway profile:
 
 ```powershell
 ./tools/measure.ps1 -Phases             # -States parado,musica -Rounds 3 -Seconds 20 -OutFile medicao.csv
 ```
 
-Build the installer locally (needs [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
-
-```powershell
-./tools/build-installer.ps1 -Version 0.1.0   # output in dist/
-```
-
-Releases are built by GitHub Actions when a version tag is pushed:
-
-```powershell
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-What changes in each version goes in [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.pt-BR.md](CHANGELOG.pt-BR.md), written in the version's PR (along with the new number in `Yata.csproj`). The site shows both at [getyata.app/changelog](https://getyata.app/changelog), and the site build fails if the `Yata.csproj` version has no entry in both.
+Upstream's installer and release tooling (`tools/build-installer.ps1`, `.github/workflows/release.yml`) is still here but unused by this fork, which ships as source.
 
 ## Translations
 
-Interface text lives in `src/Yata/Strings.resx` (English, the default) and `src/Yata/Strings.pt-BR.resx` (Portuguese). Use it as `Strings.Key` in C# and `{x:Static y:Strings.Key}` in XAML. A test fails when a language misses a key, has one left over or uses different `{0}` placeholders. `Helpers/Lang.cs` picks the language at startup. Log messages stay in Portuguese, since they're for whoever is debugging.
+Interface text lives in `src/Yata/Strings.resx` (English, the default) and `src/Yata/Strings.pt-BR.resx` (Portuguese); this fork's text is in both. Use it as `Strings.Key` in C# and `{x:Static y:Strings.Key}` in XAML. A test fails when a language misses a key, has one left over or uses different `{0}` placeholders. `Helpers/Lang.cs` picks the language at startup. Log messages stay in Portuguese, since they're for whoever is debugging.
 
-The website ([getyata.app](https://getyata.app)) lives in `site/`: the English page is `site/index.html`, and the Portuguese version comes from the translations in `site/pt.json`. The site's privacy policy mirrors `PRIVACY.md` and `PRIVACY.pt-BR.md`. Build and preview locally (published to GitHub Pages on every push to `main` that touches the site):
-
-```powershell
-./tools/make-site.ps1                        # output in _site/
-python -m http.server 8000 -d _site          # http://localhost:8000
-```
+The website ([getyata.app](https://getyata.app)) lives in `site/` and describes the official app.
 
 ## Structure
 
 ```
 src/Yata/
   App.xaml(.cs)               startup, single instance, tray icon
-  MainWindow.xaml(.cs)        the notch window, shape, animation, compact/expanded modes
+  MainWindow.xaml(.cs)        the notch window, shape, animation, compact/expanded modes, hiding rules
   MainWindow.*.cs             parts by topic: media, lyrics, notices, Yata, privacy, hotkey...
   Views/RavenSprite.cs        Yata: pixel-art frames and crisp rendering
   Views/RavenAnimator.cs      Yata's behavior (blink, look, sleep, fly)
+  Views/AgendaPage.xaml(.cs)  month grid, the day's events and the add box (fork)
   Views/                      Focus, Water, Tasks and Shelf pages
+  Services/SystemStats.cs     CPU, GPU, RAM and standby sampling (fork; Interop/Pdh.cs: performance counters)
+  Services/CalendarMonth.cs   the month grid's days and busy days (fork)
+  Services/QuickEvent.cs      "18:30 Gym" → an event (fork)
+  Services/GoogleCalendar.cs  reading months, adding events, reminders
+  Services/FullscreenWatcher.cs  full-screen and maximized windows, the program in front, keeps the notch on top
   Services/PresenceTracker.cs away/back and the "while you were away" summary
   Services/MediaService.cs    Windows media session (SMTC)
   Services/LyricsService.cs   lyrics lookup/cache (LRCLIB) and LRC parser
@@ -213,49 +255,58 @@ src/Yata/
   Services/PowerWatcher.cs    charger and battery
   Services/NetworkWatcher.cs  network connection
   Services/KeyboardWatcher.cs Caps Lock and keyboard language (no hook)
-  Services/FullscreenWatcher.cs  detects full-screen apps and keeps the notch on top
   Services/PrivacyWatcher.cs  camera and microphone in use (MicrophoneMonitor.cs: Core Audio)
-  Services/UpdateChecker.cs   optional new version notice (GitHub releases)
+  Services/UpdateChecker.cs   optional new version notice (official GitHub releases)
   Services/UpdateInstaller.cs "Update and restart": download, SHA-256 check, silent setup
   Services/HudQueue.cs        which notice shows, and reminders waiting their turn
   Services/Activities.cs      other programs' activities: request, cleaning, the board
   Services/BrandMarks.cs      Claude, Cursor and Codex marks (Lobe Icons, MIT); Views/IconView.cs draws them
   Services/ActivityPipe.cs    the local pipe (this user only); ActivityClient.cs, the sending side
-src/Yata.Cli/                 yata-cli.exe: console side for scripts and agents (compiles Yata's activity files)
-  Services/AgentHook.cs       (in src/Yata) Claude Code, Cursor and Codex hook events → activities
-integrations/claude-code/     Claude Code plugin: hooks and the yata-notch skill (.claude-plugin/marketplace.json lists it)
-  Services/AppStore.cs        local storage (JSON)
+  Services/AgentHook.cs       Claude Code, Cursor and Codex hook events → activities
+  Services/AppStore.cs        local storage (JSON) and settings
+  Services/GoogleAuth.cs      OAuth (PKCE, loopback); reads google-client.json before the built-in key
   Services/FocusTimer.cs      Pomodoro
   Services/WaterTracker.cs    water and reminders
   Services/TaskList.cs        tasks and reminders
   Services/GoogleTasks.cs     Google Tasks sync (GoogleAccount.cs: account shared with the calendar)
   Services/Shelf.cs           file shelf
   Helpers/                    animation springs, album art color, file icons, sound, paths, language
-  Interop/                    Win32 and COM calls (Core Audio)
+  Interop/                    Win32, COM (Core Audio) and performance counter calls
   Assets/yata.ico             icon (generated by tools/make-icon.ps1)
   SettingsWindow.xaml(.cs)    settings window
   Strings.resx                interface text in English (Strings.pt-BR.resx: Portuguese)
-installer/yata.iss            installer (Inno Setup) and its images (wizard-*.png)
+src/Yata.Cli/                 yata-cli.exe: console side for scripts and agents
+integrations/claude-code/     Claude Code plugin: hooks and the yata-notch skill
+installer/yata.iss            upstream's installer (Inno Setup)
 docs/                         README images, Google registration and code signing
-.signpath/                    SignPath artifact configurations (a copy of what's in the project there)
-tools/                        icon, art (PhotoCraft), GIF (EffectCraft), installer and measurement
+tools/                        icon, art, GIF, screenshots, installer and measurement
 tests/Yata.Tests/             tests (xUnit)
-.github/workflows/ci.yml      build and tests on every push
-.github/workflows/release.yml automatic release from a tag
+.github/workflows/            upstream's CI, site and release workflows
 ```
+
+## Identity
+
+- **Minimal and monochrome**: black notch, white text; the album art's color is the only accent. This fork's additions keep to it (the month grid's today is white on black, event dots are white).
+- **Yata**: a 1-bit pixel-art raven (16×14), white on the notch's black. Hand-drawn in `Views/RavenSprite.cs`; the app icon is generated from the same sprite (`tools/make-icon.ps1`).
+- **Repertoire**: blinks, looks back, settles its feathers and, now and then, looks up, stretches a wing or hops; sleeps breathing slowly; caws when it brings a reminder, shakes off water when the water goal is reached and arrives with a letter when it brings the news.
+- **Logo**: "yata" in pixel letters on the raven's grid, with a 2 px stroke; the tail of the "y" goes down at the same angle as Yata's back, and Yata perches on the text's baseline. Versions in `docs/brand/`, generated by `tools/make-brand.ps1` from the sprite itself.
+- **Larger art** (README and installer): the same stroke at twice the resolution and with three legs, like the Yatagarasu of the myth, in front of a 1-bit dithered sun (`tools/make-art.ps1`); the GIF below comes from the sprite itself (`tools/make-gif.ps1`).
+
+![Yata's repertoire in the notch](docs/yata.gif)
 
 ## Roadmap
 
-1. ~~Notch base + media~~
-2. ~~Synced lyrics (LRCLIB)~~
-3. ~~System notices: volume, brightness, battery, headphones, Caps Lock~~
-4. ~~Pomodoro, water reminder, to-do~~
-5. ~~File shelf (drag and drop)~~
-6. ~~Identity (Yata) and companion~~
-7. ~~Settings, start with Windows, installer~~
-8. ~~Camera/microphone in use, multiple displays, global hotkey, version notice~~
-9. ~~English and Portuguese~~
+Upstream: notch, media and lyrics, system notices, Pomodoro/water/tasks, shelf, the companion, settings and installer, camera/microphone, displays, hotkeys, English and Portuguese, the notice queue, bubble and activities — all done. Upstream's next ideas: [docs/roadmap.md](docs/roadmap.md) (in Portuguese).
 
-10. ~~Notice queue, bubble beside the notch and activities from other programs~~
+This fork:
 
-Next ideas: [docs/roadmap.md](docs/roadmap.md) (in Portuguese) — code signing (in progress, see [docs/code-signing.md](docs/code-signing.md)), winget, Claude Code integration, Bluetooth battery, call controls and more.
+1. ~~System stats (CPU, GPU, RAM, standby)~~
+2. ~~Instant hover and snappier animations~~
+3. ~~Month calendar with event dots, browsing other months~~
+4. ~~Adding events in one line~~
+5. ~~Hiding over maximized windows, with per-app exceptions~~
+6. Ideas: phone battery over ADB, phone-to-PC file drop by QR code, an OBS REC/LIVE pill.
+
+## License
+
+MIT, as upstream — see [LICENSE](LICENSE). Copyright for Yata belongs to its original authors; this fork's changes are offered under the same license.
