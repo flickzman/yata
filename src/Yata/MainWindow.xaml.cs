@@ -113,10 +113,8 @@ public partial class MainWindow : Window
     private bool _expanded;
     private bool _pendingExpand;
     // Where the mouse was when the hover wait (re)started; it must stay about here to open the notch.
-    private Point _hoverFrom;
-    private const double HoverRestDistance = 8;
     // Fork: snappier than upstream (350 ms), still long enough to forgive a mouse that slips off the edge.
-    private const int CollapseDelayMs = 180;
+    private const int CollapseDelayMs = 120;
     private bool _peeking;
     private bool _animating;
     // --timings: note when the first frame of an opening is drawn (how fast the notch responds).
@@ -702,7 +700,6 @@ public partial class MainWindow : Window
     private void ScheduleExpanded(bool expanded, int delayMs)
     {
         _pendingExpand = expanded;
-        _hoverFrom = Mouse.GetPosition(this);
         _hoverTimer.Stop();
         _hoverTimer.Interval = TimeSpan.FromMilliseconds(delayMs);
         _hoverTimer.Start();
@@ -715,15 +712,9 @@ public partial class MainWindow : Window
         {
             if (Bubble.IsMouseOver)
                 return; // Crossed the notch on the way to the bubble: not a reason to open.
-            // Opens when the mouse rests on the notch, not while it's passing over it (on its way
-            // to the bubble, or across the top of the screen): still moving, the wait starts again.
-            var now = Mouse.GetPosition(this);
-            if ((now - _hoverFrom).Length > HoverRestDistance)
-            {
-                _hoverFrom = now;
-                _hoverTimer.Start();
-                return;
-            }
+            // Fork: opens as soon as the hover delay is up, even while the mouse is still moving
+            // (upstream waited for it to rest, restarting the wait on every 8 px). A mouse only passing
+            // over the notch has already left, and MouseLeave replaced this with a collapse.
         }
         else if (DragKeepsOpen())
         {
@@ -985,7 +976,9 @@ public partial class MainWindow : Window
         if (_lastFrame == TimeSpan.Zero)
         {
             _lastFrame = now;
-            return;
+            // Fork: with animations off the notch snaps, so there's nothing to wait a frame for.
+            if (!Motion.Reduced)
+                return;
         }
 
         double dt = Math.Min((now - _lastFrame).TotalSeconds, 0.05);
