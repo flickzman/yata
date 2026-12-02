@@ -112,6 +112,10 @@
                                    Typography.NumeralAlignment="Tabular"/>
                     </StackPanel>
 
+                    <!-- CPU and RAM beside the idle clock (fork: system stats) -->
+                    <TextBlock x:Name="CompactStats" Grid.Column="2" FontSize="11" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" Visibility="Collapsed"/>
+
                     <!-- Yata nods along when you're away but the music plays on -->
                     <views:RavenSprite x:Name="MusicRaven" Grid.Column="2" PixelSize="1" VerticalAlignment="Center"
                                        Visibility="Collapsed"/>
@@ -410,6 +414,9 @@
                             <TextBlock x:Name="IdleWeatherText" FontSize="12" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextSecondary}"/>
                         </StackPanel>
+                        <TextBlock x:Name="IdleStats" FontSize="12" HorizontalAlignment="Center" Margin="0,6,0,0"
+                                   Typography.NumeralAlignment="Tabular" Visibility="Collapsed"
+                                   Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                     </Grid>
 

@@ -118,6 +118,9 @@ public sealed class SettingsData
     public string? TasksListId { get; set; }
     public string? TasksListName { get; set; }
 
+    // System stats (local performance counters; this fork shows them by default)
+    public bool SystemStatsEnabled { get; set; } = true;
+
     // Weather (Open-Meteo)
     public bool WeatherEnabled { get; set; }
     /// <summary>"Campinas, São Paulo" — just for display.</summary>

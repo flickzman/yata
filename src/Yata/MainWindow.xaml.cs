@@ -35,6 +35,7 @@ public partial class MainWindow : Window
     private static readonly Size CompactIdle = new(170, 32);
     private static readonly Size CompactIdleTimer = new(250, 32);
     private static readonly Size CompactIdleWeather = new(220, 32);
+    private static readonly Size CompactIdleStats = new(250, 32);
     private static readonly Size CompactMedia = new(260, 32);
     private static readonly Size CompactLyrics = new(380, 32);
     // The next calendar event takes the clock's place in the minutes before it. These are the widest
@@ -86,6 +87,7 @@ public partial class MainWindow : Window
     private readonly GoogleCalendar _calendar;
     private readonly GoogleTasks _googleTasks;
     private readonly WeatherService _weather;
+    private readonly SystemStatsService _stats;
     private readonly PresenceTracker _presence;
     private readonly DispatcherTimer _newsTimer = new() { Interval = TimeSpan.FromSeconds(9) };
     private readonly RavenAnimator _ambientRaven;
@@ -212,6 +214,8 @@ public partial class MainWindow : Window
         _weather = new WeatherService(_store);
         _weather.Message += ShowHud;
         _weather.Changed += UpdateWeather;
+        _stats = new SystemStatsService(Dispatcher, _store);
+        _stats.Changed += UpdateStats;
         WatchRefreshes();
         StartupTimings.Mark("services");
         TasksPage.KeyboardRequested += EnterKeyboardMode;
@@ -332,6 +336,7 @@ public partial class MainWindow : Window
         StartService("calendar", _calendar.Start);
         StartService("google-tasks", _googleTasks.Start);
         StartService("weather", _weather.Start);
+        StartService("system-stats", _stats.Start);
     }
 
     /// <summary>One service failing to start shouldn't keep the ones after it from starting.</summary>
@@ -386,6 +391,7 @@ public partial class MainWindow : Window
         _calendar.Stop();
         _googleTasks.Stop();
         _weather.Stop();
+        _stats.Stop();
         _presence.Stop();
         _newsTimer.Stop();
         StopActivities();
@@ -543,6 +549,7 @@ public partial class MainWindow : Window
         _focusLog.ApplySettings();
         _water.ApplySettings();
         _weather.ApplySettings();
+        _stats.ApplySettings();
         ApplyActivitySettings();
 
         if (!Settings.LyricsEnabled && _lyrics != null)
@@ -775,11 +782,15 @@ public partial class MainWindow : Window
         var weather = _weather.Current;
         // The idle clock's companion; gives way to media, the focus countdown and an upcoming event.
         bool compactWeather = weather != null && !hasMedia && !_focus.IsActive && _upcomingText == null;
+        // Same place and rules as the weather; when both are on, the stats take the closed notch.
+        bool compactStats = _stats.Current != null && !hasMedia && !_focus.IsActive && _upcomingText == null;
+        compactWeather &= !compactStats;
         Size compact = hasLyrics ? CompactLyrics
                      : hasMedia ? CompactMedia
                      : ambient ? CompactAmbient
                      : _upcomingText != null ? EventCompact()
                      : _focus.IsActive ? CompactIdleTimer
+                     : compactStats ? CompactIdleStats
                      : compactWeather ? CompactIdleWeather
                      : CompactIdle;
         // The privacy dots get their own space at the left edge of the closed notch, and the same
@@ -819,6 +830,8 @@ public partial class MainWindow : Window
         ExpandedView.Width = expanded.Width;
         ExpandedView.Height = expanded.Height;
         CompactWeather.Visibility = compactWeather ? Visibility.Visible : Visibility.Collapsed;
+        CompactStats.Visibility = compactStats ? Visibility.Visible : Visibility.Collapsed;
+        IdleStats.Visibility = _stats.Current != null ? Visibility.Visible : Visibility.Collapsed;
         IdleWeather.Visibility = weather != null ? Visibility.Visible : Visibility.Collapsed;
         MediaPanel.Visibility = hasMedia ? Visibility.Visible : Visibility.Collapsed;
         IdlePanel.Visibility = hasMedia ? Visibility.Collapsed : Visibility.Visible;
@@ -873,7 +886,7 @@ public partial class MainWindow : Window
     {
         double left = CompactArt.Visibility == Visibility.Visible ? CompactArt.Width : 0;
         double right = 0;
-        foreach (var part in new FrameworkElement[] { CompactTimer, CompactWeather, MusicRaven, Equalizer })
+        foreach (var part in new FrameworkElement[] { CompactTimer, CompactWeather, CompactStats, MusicRaven, Equalizer })
         {
             if (part.Visibility == Visibility.Visible)
                 right = Math.Max(right, part.DesiredSize.Width + part.Margin.Left + part.Margin.Right);
@@ -1082,6 +1095,30 @@ public partial class MainWindow : Window
             IdleWeatherText.Text = line;
         }
         UpdateTargets();
+    }
+
+    // ---- System stats (fork) -----------------------------------------------------------
+
+    private bool _statsShown;
+
+    /// <summary>Text only changes every 2 s; the notch is re-laid out only when stats appear or go.</summary>
+    private void UpdateStats()
+    {
+        if (_stats.Current is SystemSample s)
+        {
+            CompactStats.Inlines.Clear();
+            CompactStats.Inlines.Add(new System.Windows.Documents.Run("CPU ") { Foreground = (Brush)FindResource("TextSecondary") });
+            CompactStats.Inlines.Add(new System.Windows.Documents.Run(SystemStatsFormat.Percent(s.Cpu)));
+            CompactStats.Inlines.Add(new System.Windows.Documents.Run("  RAM ") { Foreground = (Brush)FindResource("TextSecondary") });
+            CompactStats.Inlines.Add(new System.Windows.Documents.Run(SystemStatsFormat.Percent(s.RamPercent)));
+            IdleStats.Text = SystemStatsFormat.Line(s, Lang.Culture, Strings.Stats_Standby);
+        }
+        bool shown = _stats.Current != null;
+        if (shown != _statsShown)
+        {
+            _statsShown = shown;
+            UpdateTargets();
+        }
     }
 
     // ---- Clock ----------------------------------------------------------------------

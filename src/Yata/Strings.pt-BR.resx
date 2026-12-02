@@ -95,6 +95,10 @@
   <data name="Settings_TaskList" xml:space="preserve"><value>Lista</value></data>
   <data name="Settings_TaskListHint" xml:space="preserve"><value>A aba Tarefas mostra esta lista.</value></data>
   <data name="Settings_Weather" xml:space="preserve"><value>Tempo</value></data>
+  <data name="Settings_System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Settings_ShowSystemStats" xml:space="preserve"><value>Mostrar CPU, GPU e RAM</value></data>
+  <data name="Settings_ShowSystemStatsHint" xml:space="preserve"><value>Ao lado do relógio e, no notch aberto, completo com a memória em espera. Lido dos contadores de desempenho do Windows; nada sai do PC.</value></data>
+  <data name="Stats_Standby" xml:space="preserve"><value>Em espera</value></data>
   <data name="Settings_ShowWeather" xml:space="preserve"><value>Mostrar o tempo</value></data>
   <data name="Settings_ShowWeatherHint" xml:space="preserve"><value>Dados do Open-Meteo (open-meteo.com), sem conta. Envia só as coordenadas da cidade, arredondadas (~1 km).</value></data>
   <data name="Settings_City" xml:space="preserve"><value>Cidade</value></data>

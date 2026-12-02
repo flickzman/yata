@@ -476,6 +476,20 @@
                 </StackPanel>
             </Border>
 
+            <!-- System stats (fork) -->
+            <TextBlock Text="{x:Static y:Strings.Settings_System}" Style="{StaticResource Section}"/>
+            <Border Style="{StaticResource Card}">
+                <views:SettingRow Style="{StaticResource Row}">
+                    <StackPanel VerticalAlignment="Center" Margin="0,8">
+                        <TextBlock Text="{x:Static y:Strings.Settings_ShowSystemStats}" Style="{StaticResource Label}"/>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="{x:Static y:Strings.Settings_ShowSystemStatsHint}"/>
+                    </StackPanel>
+                    <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                              IsChecked="{Binding Settings.SystemStatsEnabled}"/>
+                </views:SettingRow>
+            </Border>
+
             <!-- Weather -->
             <TextBlock Text="{x:Static y:Strings.Settings_Weather}" Style="{StaticResource Section}"/>
             <Border Style="{StaticResource Card}">
