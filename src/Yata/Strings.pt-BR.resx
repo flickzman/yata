@@ -41,6 +41,13 @@
   <data name="Settings_JumpHotkeyHint" xml:space="preserve"><value>Vai para a janela da atividade mais urgente; apertando de novo, para a próxima.</value></data>
   <data name="Settings_MicHotkey" xml:space="preserve"><value>Mutar o microfone com Ctrl+Alt+M</value></data>
   <data name="Settings_MicHotkeyHint" xml:space="preserve"><value>Muta no Windows, então todo app recebe silêncio. Enquanto está mudo, o ponto do microfone fica vazado.</value></data>
+  <data name="Settings_HideWhenMaximized" xml:space="preserve"><value>Esconder quando um app está maximizado</value></data>
+  <data name="Settings_HideWhenMaximizedHint" xml:space="preserve"><value>Sai da frente das abas e barras de título no topo da tela.</value></data>
+  <data name="Settings_ShowOverApps" xml:space="preserve"><value>Mostrar por cima destes apps</value></data>
+  <data name="Settings_ShowOverAppsHint" xml:space="preserve"><value>O notch continua visível sobre eles, maximizados ou em tela cheia. Clique em um para tirar.</value></data>
+  <data name="Settings_ShowOverAppsPlaceholder" xml:space="preserve"><value>Nome do programa, ex.: code</value></data>
+  <data name="Settings_ShowOverAppsAdd" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="Settings_SeenMaximized" xml:space="preserve"><value>Vistos maximizados, clique para adicionar:</value></data>
   <data name="Settings_HideInFullscreen" xml:space="preserve"><value>Esconder em apps de tela cheia</value></data>
   <data name="Settings_HideFromCapture" xml:space="preserve"><value>Esconder de gravações e do compartilhamento de tela</value></data>
   <data name="Settings_HideFromCaptureHint" xml:space="preserve"><value>Quem vê a sua tela numa chamada ou gravação não vê o notch. Você continua vendo.</value></data>

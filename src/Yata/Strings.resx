@@ -41,6 +41,13 @@
   <data name="Settings_JumpHotkeyHint" xml:space="preserve"><value>Goes to the window of the most pressing activity; pressed again, to the next.</value></data>
   <data name="Settings_MicHotkey" xml:space="preserve"><value>Mute the microphone with Ctrl+Alt+M</value></data>
   <data name="Settings_MicHotkeyHint" xml:space="preserve"><value>Mutes it in Windows, so every app hears silence. While muted, the microphone dot is hollow.</value></data>
+  <data name="Settings_HideWhenMaximized" xml:space="preserve"><value>Hide when an app is maximized</value></data>
+  <data name="Settings_HideWhenMaximizedHint" xml:space="preserve"><value>Out of the way of tabs and title bars at the top of the screen.</value></data>
+  <data name="Settings_ShowOverApps" xml:space="preserve"><value>Show over these apps</value></data>
+  <data name="Settings_ShowOverAppsHint" xml:space="preserve"><value>The notch stays visible over them, maximized or full screen. Click one to remove it.</value></data>
+  <data name="Settings_ShowOverAppsPlaceholder" xml:space="preserve"><value>Program name, e.g. code</value></data>
+  <data name="Settings_ShowOverAppsAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="Settings_SeenMaximized" xml:space="preserve"><value>Seen maximized, click to add:</value></data>
   <data name="Settings_HideInFullscreen" xml:space="preserve"><value>Hide in full-screen apps</value></data>
   <data name="Settings_HideFromCapture" xml:space="preserve"><value>Hide from recordings and screen sharing</value></data>
   <data name="Settings_HideFromCaptureHint" xml:space="preserve"><value>People watching your screen in a call or recording don't see the notch. You still do.</value></data>

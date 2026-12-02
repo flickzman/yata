@@ -56,6 +56,8 @@ public partial class SettingsWindow : Window
         StartupSwitch.IsChecked = Autostart.IsEnabled;
         ShowLanguage();
         ShowMonitor();
+        ShowExceptions();
+        Activated += (_, _) => ShowExceptions(); // New apps may have been seen maximized meanwhile.
         ShowUpdate();
         Activated += (_, _) => ShowUpdate(); // A check may have finished meanwhile.
 
@@ -844,4 +846,70 @@ public partial class SettingsWindow : Window
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    // ---- Show over these apps (fork) ------------------------------------------------------
+
+    private void ShowExceptions()
+    {
+        var list = _store.Settings.ShowOverApps;
+        ShowOverList.Children.Clear();
+        foreach (var app in list)
+            ShowOverList.Children.Add(Chip(app + "  \u2715", () => RemoveException(app)));
+        ShowOverList.Visibility = list.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        SeenList.Children.Clear();
+        foreach (var app in FullscreenWatcher.SeenApps)
+        {
+            if (!FullscreenWatcher.IsException(list, app))
+                SeenList.Children.Add(Chip("+ " + app, () => AddException(app)));
+        }
+        SeenLabel.Visibility = SeenList.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private Button Chip(string text, Action onClick)
+    {
+        var chip = new Button
+        {
+            Style = (Style)FindResource("PillButton"),
+            Content = text,
+            Margin = new Thickness(0, 0, 6, 6),
+        };
+        chip.Click += (_, _) => onClick();
+        return chip;
+    }
+
+    private void AddException(string name)
+    {
+        string app = FullscreenWatcher.Normalize(name);
+        if (app.Length == 0 || FullscreenWatcher.IsException(_store.Settings.ShowOverApps, app))
+            return;
+        _store.Settings.ShowOverApps.Add(app);
+        _store.NotifySettingsChanged();
+        ShowExceptions();
+    }
+
+    private void RemoveException(string app)
+    {
+        _store.Settings.ShowOverApps.RemoveAll(e => FullscreenWatcher.Normalize(e) == FullscreenWatcher.Normalize(app));
+        _store.NotifySettingsChanged();
+        ShowExceptions();
+    }
+
+    private void OnShowOverAdd(object sender, RoutedEventArgs e)
+    {
+        AddException(ShowOverBox.Text);
+        ShowOverBox.Clear();
+    }
+
+    private void OnShowOverKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter)
+            return;
+        AddException(ShowOverBox.Text);
+        ShowOverBox.Clear();
+        e.Handled = true;
+    }
+
+    private void OnShowOverChanged(object sender, TextChangedEventArgs e) =>
+        ShowOverPlaceholder.Visibility = ShowOverBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 }

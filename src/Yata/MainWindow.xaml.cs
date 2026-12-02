@@ -270,7 +270,7 @@ public partial class MainWindow : Window
         ApplyCaptureExclusion();
 
         _fullscreen = new FullscreenWatcher(hwnd);
-        _fullscreen.Changed += OnFullscreenChanged;
+        _fullscreen.Changed += OnForegroundChanged;
         _fullscreen.Start();
     }
 
@@ -441,11 +441,19 @@ public partial class MainWindow : Window
     // Moving to a display with another scale makes WPF resize the window; center it again.
     private void OnDpiChanged(object sender, DpiChangedEventArgs e) => Dispatcher.InvokeAsync(PositionWindow);
 
-    private void OnFullscreenChanged(bool fullscreen)
+    private void OnForegroundChanged()
     {
-        _fullscreenApp = fullscreen;
+        _fullscreenApp = _fullscreen?.IsFullscreen == true;
         UpdateShown();
     }
+
+    /// <summary>
+    /// Fork: a full-screen or maximized window in front hides the notch (each as the settings say),
+    /// unless its program is one of the exceptions.
+    /// </summary>
+    private bool CoveredByApp => _fullscreen is { } watcher &&
+        ((watcher.IsFullscreen && Settings.HideInFullscreen) || (watcher.IsMaximized && Settings.HideWhenMaximized)) &&
+        !FullscreenWatcher.IsException(Settings.ShowOverApps, watcher.CoveringApp);
 
     /// <summary>
     /// The clock or the time zone changed (a trip, with automatic time zone). .NET keeps the time
@@ -494,7 +502,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void UpdateShown()
     {
-        if (_sessionLocked || _hiddenByUser || (_fullscreenApp && Settings.HideInFullscreen))
+        if (_sessionLocked || _hiddenByUser || CoveredByApp)
         {
             _hoverTimer.Stop();
             SetExpanded(false);
@@ -552,6 +560,7 @@ public partial class MainWindow : Window
         _water.ApplySettings();
         _weather.ApplySettings();
         _stats.ApplySettings();
+        UpdateShown(); // The hide-when switches or the exceptions may have changed.
         ApplyActivitySettings();
 
         if (!Settings.LyricsEnabled && _lyrics != null)

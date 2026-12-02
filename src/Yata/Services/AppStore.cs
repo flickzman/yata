@@ -83,6 +83,10 @@ public sealed class SettingsData
     /// <summary>"en" or "pt-BR" (see Lang); null follows the Windows language.</summary>
     public string? Language { get; set; }
     public bool HideInFullscreen { get; set; } = true;
+    /// <summary>Fork: out of the way of tabs and title bars while a maximized window is in front.</summary>
+    public bool HideWhenMaximized { get; set; } = true;
+    /// <summary>Fork: programs ("code", "spotify") the notch stays visible over, maximized or full screen.</summary>
+    public List<string> ShowOverApps { get; set; } = new();
     /// <summary>Screen captures, recordings and screen sharing see through the notch (you still see it).</summary>
     public bool HideFromCapture { get; set; } = true;
     public int HoverDelayMs { get; set; } = 60;

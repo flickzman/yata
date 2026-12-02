@@ -278,6 +278,45 @@
                         <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right"
                                   IsChecked="{Binding Settings.HideInFullscreen}"/>
                     </views:SettingRow>
+                    <!-- Fork: maximized windows, and the programs the notch stays over -->
+                    <Border Style="{StaticResource Divider}"/>
+                    <views:SettingRow Style="{StaticResource Row}">
+                        <StackPanel VerticalAlignment="Center" Margin="0,8">
+                            <TextBlock Text="{x:Static y:Strings.Settings_HideWhenMaximized}" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static y:Strings.Settings_HideWhenMaximizedHint}" Style="{StaticResource Hint}"/>
+                        </StackPanel>
+                        <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                  IsChecked="{Binding Settings.HideWhenMaximized}"/>
+                    </views:SettingRow>
+                    <Border Style="{StaticResource Divider}"/>
+                    <StackPanel Margin="0,10,0,12">
+                        <TextBlock Text="{x:Static y:Strings.Settings_ShowOverApps}" Style="{StaticResource Label}"/>
+                        <TextBlock Text="{x:Static y:Strings.Settings_ShowOverAppsHint}" Style="{StaticResource Hint}"/>
+                        <WrapPanel x:Name="ShowOverList" Margin="0,8,0,0"/>
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Height="32" CornerRadius="10" Background="{DynamicResource SubtleFill}">
+                                <Grid>
+                                    <TextBlock x:Name="ShowOverPlaceholder" Margin="12,0" VerticalAlignment="Center"
+                                               FontSize="13" IsHitTestVisible="False" Foreground="{DynamicResource TextPlaceholder}"
+                                               Text="{x:Static y:Strings.Settings_ShowOverAppsPlaceholder}"/>
+                                    <TextBox x:Name="ShowOverBox" Margin="9,0" VerticalAlignment="Center" FontSize="13"
+                                             AutomationProperties.Name="{x:Static y:Strings.Settings_ShowOverAppsPlaceholder}"
+                                             Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimary}"
+                                             CaretBrush="{DynamicResource TextPrimary}" SelectionBrush="{DynamicResource SelectionHighlight}" MaxLength="80"
+                                             TextChanged="OnShowOverChanged" KeyDown="OnShowOverKeyDown"/>
+                                </Grid>
+                            </Border>
+                            <Button Grid.Column="1" Style="{StaticResource PillButton}" Content="{x:Static y:Strings.Settings_ShowOverAppsAdd}"
+                                    Margin="8,0,0,0" Click="OnShowOverAdd"/>
+                        </Grid>
+                        <TextBlock x:Name="SeenLabel" Text="{x:Static y:Strings.Settings_SeenMaximized}" Style="{StaticResource Hint}"
+                                   Margin="0,10,0,0" Visibility="Collapsed"/>
+                        <WrapPanel x:Name="SeenList" Margin="0,4,0,0"/>
+                    </StackPanel>
                     <Border Style="{StaticResource Divider}"/>
                     <views:SettingRow Style="{StaticResource Row}">
                         <StackPanel VerticalAlignment="Center" Margin="0,8">
