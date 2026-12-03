@@ -12,11 +12,18 @@ The name comes from **Yatagarasu** (八咫烏), the messenger and guide crow of 
 
 Open source, no account and no telemetry.
 
+## Documentation
+
+- **[User manual](docs/MANUAL.md)**, in three parts: [basic](docs/MANUAL.md#1-basic-user) (install and everyday use), [advanced](docs/MANUAL.md#2-advanced-user) (every setting, files, updating, logon task, troubleshooting) and [for AI agents](docs/MANUAL.md#3-for-ai-agents) (exact install steps, checks and pitfalls).
+- **[Google Calendar setup guide](docs/GOOGLE-CALENDAR-SETUP.md)**: your own free Google key in about 10 minutes, connecting, sharing it with friends, and fixes for every error you might hit.
+- **[Install in one line](#install-this-fork)** with Claude Code (below).
+
 ## What this fork adds
 
 Branch [`system-stats`](https://github.com/flickzman/yata/tree/system-stats).
 
 - **System stats**: CPU and RAM beside the idle clock; open the notch with nothing playing for the full line, `CPU 12% · GPU 30% · RAM 9.1 / 15.7 GB · Standby 3.2 GB`. GPU is the busiest engine of the busiest GPU, like Task Manager; **Standby** is the cached memory that tools like ISLC clear. Read once a second from Windows' own performance counters (`pdh.dll`) off the UI thread; nothing leaves the PC. Settings → **System** turns it off.
+- **A full closed notch**: with nothing playing, the pill shows **weather · clock · CPU/RAM**. When a song starts (play, resume or a new track), the closed notch shows it for **5 seconds**, then gives the clock back. The open notch keeps the full player the whole time.
 - **Snappier notch**: opens 60 ms after the cursor reaches it, even while the mouse is still moving (upstream waited for it to rest, restarting the wait on every few pixels), and closes 120 ms after it leaves. Stiffer springs when Windows animations are on; with them off the notch snaps open on the very first frame.
 - **Month calendar**: the Agenda tab is a month grid like the Windows calendar flyout — today filled, a dot on every day with something on (multi-day events mark each day), ▲▼ or the mouse wheel to change month, the month's name to come back to today. Click a day to list its events beside the grid; on today it lists what's left today and the days after. This month and the next are always loaded; other months load when you open them.
 - **Add events from the notch**: a box under the day's events. Type and press Enter; it goes to your main Google calendar on the selected day:
@@ -33,7 +40,7 @@ Branch [`system-stats`](https://github.com/flickzman/yata/tree/system-stats).
 - **Hide over maximized apps**: the notch gets out of the way of tabs and title bars whenever a maximized window (Firefox, an editor…) is in front on its screen, and comes back the moment it's restored, minimized or another window takes the front. It reacts to Windows' window events instead of a once-a-second check. Settings → General:
   - **Hide when an app is maximized** (on by default).
   - **Show over these apps**: programs the notch stays visible over, maximized or full screen. Type a name (`code`, `spotify.exe`, a full path — any form works) or click one under *Seen maximized*, the apps Yata has noticed since it started.
-- **Your own Google key without rebuilding**: drop the OAuth client JSON downloaded from Google Cloud at `%LOCALAPPDATA%\Yata\google-client.json` and restart Yata (see [Google Calendar and Tasks](#google-calendar-and-tasks)).
+- **Your own Google key without rebuilding**: drop the OAuth client JSON downloaded from Google Cloud at `%LOCALAPPDATA%\Yata\google-client.json` and restart Yata (see the [Google Calendar setup guide](docs/GOOGLE-CALENDAR-SETUP.md)).
 
 <p align="center"><img src="docs/screenshots/en/aberto-agenda.png" width="554" alt="The Agenda tab in this fork: a December month grid with today circled, and the day's events with Join buttons beside it, above a box to add an event"></p>
 
@@ -64,18 +71,20 @@ Then, in Settings (tray icon), turn on **Start with Windows**. Built on your own
 
 Your data lives in `%LOCALAPPDATA%\Yata`, the same folder as the official app, so switching between the two keeps your tasks, settings and Google access.
 
+More install options (a logon task so Yata starts first, updating, troubleshooting) are in the [manual](docs/MANUAL.md#2-advanced-user).
+
 ## Google Calendar and Tasks
 
-The official installers carry Yata's Google sign-in key; source builds, this fork included, need your own. It's free and takes about ten minutes:
+The official installers carry Yata's Google sign-in key; source builds, this fork included, need your own. It's free, needs no billing and takes about ten minutes, once:
 
-1. In [Google Cloud Console](https://console.cloud.google.com): **New project** (`Yata`), then in **APIs & Services → Library** enable **Google Calendar API** and **Google Tasks API**.
-2. **Google Auth Platform → Get started**: app name `Yata`, your email, audience **External**.
-3. **Audience → Publish app**. Without it, only accounts listed under *Test users* can sign in ("Access blocked … 403 access_denied"), and Google signs you out every 7 days.
+1. [Google Cloud Console](https://console.cloud.google.com): **New project** `Yata`; enable **Google Calendar API** and **Google Tasks API**.
+2. **Google Auth Platform → Get started**: name `Yata`, your email, audience **External**.
+3. **Audience → Publish app** (otherwise "Access blocked … 403", and sign-in expires every 7 days).
 4. **Clients → Create client → Desktop app → Download JSON**.
-5. Save that file as `%LOCALAPPDATA%\Yata\google-client.json` and restart Yata.
-6. Settings → Google → **Connect**. Google warns the app isn't verified (it's your own): **Advanced → Go to Yata**, then **Allow**.
+5. Save it as `%LOCALAPPDATA%\Yata\google-client.json` and restart Yata.
+6. Settings → **Google → Connect with Google**; on "Google hasn't verified this app", **Advanced → Go to Yata**, then **Allow**.
 
-Friends can use the same JSON file in their own `%LOCALAPPDATA%\Yata` while the app is published. Full walkthrough, scopes and verification: [docs/google-calendar.md](docs/google-calendar.md) (in Portuguese).
+**Step-by-step guide with troubleshooting: [docs/GOOGLE-CALENDAR-SETUP.md](docs/GOOGLE-CALENDAR-SETUP.md).** Friends can use the same JSON file once the app is published. Upstream's full walkthrough (in Portuguese, with verification for public apps): [docs/google-calendar.md](docs/google-calendar.md).
 
 ## Privacy
 
@@ -91,18 +100,19 @@ Friends can use the same JSON file in their own `%LOCALAPPDATA%\Yata` while the 
 
 ## Screenshots
 
+<p align="center"><img src="docs/screenshots/en/fechado-relogio.png" width="448" alt="Yata closed with nothing playing in this fork: a sun and 18 degrees on the left, the time in the middle, CPU and RAM on the right"></p>
 <p align="center"><img src="docs/screenshots/en/fechado-musica.png" width="448" alt="Yata closed while a song plays: cover, the line being sung, the equalizer and a meeting countdown in a bubble"></p>
 <p align="center"><img src="docs/screenshots/en/aberto-musica.png" width="554" alt="Yata open on a song: cover, title, progress, controls and the synced lyrics underneath"></p>
 <p align="center"><img src="docs/screenshots/en/aberto-foco.png" width="554" alt="The Focus tab: countdown, the task for the session, today against a 2-hour goal and the week"></p>
 <p align="center"><img src="docs/screenshots/en/aberto-tarefas.png" width="554" alt="The Tasks tab: tasks, one with a 3:30 PM reminder and one done"></p>
 
-Drawn by Yata itself, with sample content, by `tools/make-shots.ps1`; every state is in [docs/screenshots](docs/screenshots). Only the English Agenda screenshot shows this fork's month view; the rest are upstream's.
+Drawn by Yata itself, with sample content, by `tools/make-shots.ps1`; every state is in [docs/screenshots](docs/screenshots). The English Agenda and idle-clock screenshots show this fork; the rest are upstream's.
 
 ## Features
 
 - **Welcome**: the first time, Settings open with what the notch can do and the choices that are yours (water reminders, new version notice). The tray menu has **Open Yata**.
 - **English and Portuguese**: follows the Windows language (Portuguese on any Portuguese Windows, English everywhere else), or pick one in Settings → Language.
-- **Compact notch**: a clock when nothing is playing (with CPU and RAM beside it in this fork); album art, title and an animated equalizer when media is.
+- **Compact notch**: a clock when nothing is playing (in this fork, weather on its left and CPU/RAM on its right); album art, title and an animated equalizer when media is (in this fork, for the first 5 seconds of a song).
 - **Expands on hover** (60 ms in this fork, without waiting for the mouse to stop); collapses when the mouse leaves.
 - **Media player** for any app that uses the Windows media controls (Spotify, YouTube in the browser, etc.): album art, title, artist, a seekable progress bar, previous/play/next. With several players open, it follows the one that is **actually playing**; over the cover, **⇄** switches to the next one (until another starts playing) and **✕** takes the shown one off the notch until it plays again.
 - **Synced lyrics**: under the player in the open notch, three lines with the current one highlighted; clicking a line jumps to it. The compact notch shows the line being sung.
@@ -114,7 +124,7 @@ Drawn by Yata itself, with sample content, by `tools/make-shots.ps1`; every stat
 - **Multiple displays**: choose in Settings which display the notch sits on; it respects each display's scaling.
 - **Tabs in the open notch**: Media, Calendar, Focus, Water, Tasks and Shelf.
 - **Calendar (Google)**: connect your Google account and choose which calendars appear. In this fork the tab is a **month grid** with the selected day's events beside it and a box to **add events** (see above). It highlights the ongoing event and has a **Join** button for Meet, Zoom and Teams calls. The closed notch shows "Standup in 8 min" in the 15 minutes before, and a notice (with sound) arrives a configurable few minutes before, plus another when the event starts. Declined invitations don't appear.
-- **Weather** (off by default): pick the city by name or, if you prefer, with a single reading of the Windows location (rounded to ~1 km right away, never stored precisely). No IP geolocation. 1-bit pixel-art icons in Yata's style. The closed notch shows the icon and temperature next to the clock (when system stats are off; with both on, the stats take that spot and the weather shows in the open notch); open with no music, it shows the condition, high/low and expected rain. A notice arrives when the chance of rain goes over 60% in the next 2 hours. Weather data: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
+- **Weather** (off by default): pick the city by name or, if you prefer, with a single reading of the Windows location (rounded to ~1 km right away, never stored precisely). No IP geolocation. 1-bit pixel-art icons in Yata's style. The closed notch shows the icon and temperature next to the clock (in this fork, on its left when system stats are on); open with no music, it shows the condition, high/low and expected rain. A notice arrives when the chance of rain goes over 60% in the next 2 hours. Weather data: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
 - **Focus (Pomodoro)**: 25 min of focus / 5 min break, a 15 min long break every 4 sessions, a sound at the end of each phase and a countdown in the compact notch. Explicit controls for each state: **Start**, **Pause**, **Resume**, **Stop** and **Skip break**; when paused, the ring dims and the time pulses gently (and the compact notch shows ⏸). Pick the task the session is for from the Tasks tab and tick it off right there; beside it, today's focus against a daily goal (2 h by default, in Settings) and the last 7 days.
 - **Water**: a daily goal, a +250 ml button, a chart of the last 7 days and an optional hourly reminder (8:00–22:00) until the goal is reached (off until you turn it on, on the welcome card or in Settings).
 - **Tasks**: a list with check/remove (a removal can be undone for a few seconds); a time at the end of the text ("Call Ana at 3pm", "Meeting 15:30", "ligar às 9h") becomes a reminder. Optionally syncs both ways with a **Google Tasks** list (Google keeps only the day; the reminder time stays in Yata). The notch takes keyboard focus only while you type (here or in the Agenda's add box) and gives focus back to the previous window when you're done.
@@ -278,7 +288,7 @@ src/Yata/
 src/Yata.Cli/                 yata-cli.exe: console side for scripts and agents
 integrations/claude-code/     Claude Code plugin: hooks and the yata-notch skill
 installer/yata.iss            upstream's installer (Inno Setup)
-docs/                         README images, Google registration and code signing
+docs/                         manual (MANUAL.md), Google setup (GOOGLE-CALENDAR-SETUP.md), images, code signing
 tools/                        icon, art, GIF, screenshots, installer and measurement
 tests/Yata.Tests/             tests (xUnit)
 .github/workflows/            upstream's CI, site and release workflows
@@ -305,7 +315,9 @@ This fork:
 3. ~~Month calendar with event dots, browsing other months~~
 4. ~~Adding events in one line~~
 5. ~~Hiding over maximized windows, with per-app exceptions~~
-6. Ideas: phone battery over ADB, phone-to-PC file drop by QR code, an OBS REC/LIVE pill.
+6. ~~Weather and stats together in the closed notch; 5-second song peek~~
+7. ~~User manual (basic / advanced / AI) and Google Calendar setup guide~~
+8. Ideas: phone battery over ADB, phone-to-PC file drop by QR code, an OBS REC/LIVE pill.
 
 ## License
 
