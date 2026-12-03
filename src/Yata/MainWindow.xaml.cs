@@ -36,6 +36,8 @@ public partial class MainWindow : Window
     private static readonly Size CompactIdleTimer = new(250, 32);
     private static readonly Size CompactIdleWeather = new(220, 32);
     private static readonly Size CompactIdleStats = new(250, 32);
+    // Fork: weather left of the clock, CPU/RAM right of it, so the whole pill is used.
+    private static readonly Size CompactIdleStatsWeather = new(320, 32);
     private static readonly Size CompactMedia = new(260, 32);
     private static readonly Size CompactLyrics = new(380, 32);
     // The next calendar event takes the clock's place in the minutes before it. These are the widest
@@ -792,12 +794,14 @@ public partial class MainWindow : Window
         bool compactWeather = weather != null && !compactMedia && !_focus.IsActive && _upcomingText == null;
         // Same place and rules as the weather; when both are on, the stats take the closed notch.
         bool compactStats = _stats.Current != null && !compactMedia && !_focus.IsActive && _upcomingText == null;
-        compactWeather &= !compactStats;
+        // Fork: with both on, the weather moves to the left of the clock instead of giving way.
+        bool weatherLeft = compactWeather && compactStats;
         Size compact = compactMedia && hasLyrics ? CompactLyrics
                      : compactMedia ? CompactMedia
                      : ambient ? CompactAmbient
                      : _upcomingText != null ? EventCompact()
                      : _focus.IsActive ? CompactIdleTimer
+                     : weatherLeft ? CompactIdleStatsWeather
                      : compactStats ? CompactIdleStats
                      : compactWeather ? CompactIdleWeather
                      : CompactIdle;
@@ -838,6 +842,7 @@ public partial class MainWindow : Window
         ExpandedView.Width = expanded.Width;
         ExpandedView.Height = expanded.Height;
         CompactWeather.Visibility = compactWeather ? Visibility.Visible : Visibility.Collapsed;
+        Grid.SetColumn(CompactWeather, weatherLeft ? 0 : 2);
         CompactStats.Visibility = compactStats ? Visibility.Visible : Visibility.Collapsed;
         IdleStats.Visibility = _stats.Current != null ? Visibility.Visible : Visibility.Collapsed;
         IdleWeather.Visibility = weather != null ? Visibility.Visible : Visibility.Collapsed;
@@ -897,14 +902,19 @@ public partial class MainWindow : Window
         double right = 0;
         foreach (var part in new FrameworkElement[] { CompactTimer, CompactWeather, CompactStats, MusicRaven, Equalizer })
         {
-            if (part.Visibility == Visibility.Visible)
-                right = Math.Max(right, part.DesiredSize.Width + part.Margin.Left + part.Margin.Right);
+            if (part.Visibility != Visibility.Visible)
+                continue;
+            double width = part.DesiredSize.Width + part.Margin.Left + part.Margin.Right;
+            if (Grid.GetColumn(part) == 0)
+                left = Math.Max(left, width);
+            else
+                right = Math.Max(right, width);
         }
         double side = Math.Max(left, right);
-        // Fork: the stats are wide; mirroring them on the left squeezed the clock to "...". The clock
-        // takes the room on the left instead, and the stats keep only their own on the right.
-        bool stats = CompactStats.Visibility == Visibility.Visible && left == 0;
-        double leftSide = stats ? 0 : side;
+        // Fork: the stats are wide; mirroring them on the left squeezed the clock to "...". Each side
+        // keeps only its own width (weather left, stats right) and the clock takes the rest.
+        bool stats = CompactStats.Visibility == Visibility.Visible && CompactArt.Visibility != Visibility.Visible;
+        double leftSide = stats ? left : side;
         double rightSide = stats ? right : side;
         var columns = CompactView.ColumnDefinitions;
         if (columns[0].MinWidth != leftSide)

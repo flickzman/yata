@@ -72,7 +72,9 @@ public partial class MainWindow
         UpdateCompanion();
         HideNews();
 
+        _weather.Simulate(new WeatherReport(18, 1, true, 21, 12, null, 0, DateTime.Now));
         await Shot(dir, "fechado-relogio");
+        _weather.Simulate(null);
 
         var events = Events(vitrine.Events, DateTime.Now);
         _calendar.Simulate(events);

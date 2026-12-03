@@ -179,6 +179,13 @@ public sealed class WeatherService
     public WeatherReport? Current => _report is { } r && DateTime.Now - r.FetchedAt < StaleAfter ? r : null;
 
     public event Action? Changed;
+
+    /// <summary>Fork: a report handed in by the screenshot bench instead of fetched; null clears it.</summary>
+    internal void Simulate(WeatherReport? report)
+    {
+        _report = report;
+        Changed?.Invoke();
+    }
     public event Action<HudMessage>? Message;
     /// <summary>A forecast request started or ended.</summary>
     public event Action? BusyChanged;
