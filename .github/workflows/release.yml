@@ -23,6 +23,8 @@ env:
 
 jobs:
   release:
+    # Fork: only the official repository builds installers (it holds the signing and Google secrets).
+    if: github.repository == 'akaneni/yata'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
