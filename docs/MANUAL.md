@@ -27,6 +27,14 @@ A black pill at the top centre of your screen, right under the camera. When clos
 
 You need Windows 10 (version 2004 or newer) or Windows 11, 64-bit. You don't need administrator rights.
 
+**Quickest: one paste.** Open PowerShell (Win+R → `powershell` → Enter) and paste:
+
+```powershell
+irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1 | iex
+```
+
+It installs everything it needs, adds Yata to the Start Menu and starts it. If you received a Google key file, put it in your Downloads folder first and it's picked up automatically. Paste the same line again to update. Add `-FromSource` to build the latest code instead (see the [README](../README.md#install-this-fork) for that form).
+
 **If you have Claude Code** (or another AI coding agent), paste this one line into it:
 
 ```text

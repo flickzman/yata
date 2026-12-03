@@ -46,9 +46,23 @@ Branch [`system-stats`](https://github.com/flickzman/yata/tree/system-stats).
 
 ## Install this fork
 
-Windows 10 (2004+) or 11, x64, and the **.NET 10 SDK**. No administrator rights needed; everything goes in your user folder.
+Windows 10 (2004+) or 11, x64. No administrator rights needed; everything goes in your user folder.
 
-**With Claude Code**, paste this one line:
+**One paste.** Open PowerShell (Win+R → `powershell` → Enter) and paste:
+
+```powershell
+irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1 | iex
+```
+
+[`install.ps1`](install.ps1) installs the .NET 10 Desktop Runtime if it's missing and downloads the latest release, checking its SHA-256. It then puts Yata in `%LOCALAPPDATA%\YataFork\app` and adds a Start Menu shortcut. If a Google key (`google-client.json` or `client_secret_*.json`) is in your Downloads folder, it copies that too. Finally it starts Yata. Run the same line again to update.
+
+To build the latest code instead of the release (installs the .NET SDK and Git, no SmartScreen at all):
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1))) -FromSource
+```
+
+**With Claude Code**, paste this one line (builds from source; needs the **.NET 10 SDK**):
 
 ```text
 Install my friend's Yata Notch fork on this Windows PC: if `dotnet --list-sdks` shows no 10.x SDK, install it with `winget install --id Microsoft.DotNet.SDK.10 -e --accept-source-agreements --accept-package-agreements`; then clone https://github.com/flickzman/yata.git (branch system-stats) into %LOCALAPPDATA%\YataFork\src (or git pull if it already exists), stop any running Yata.exe, run `dotnet publish src\Yata\Yata.csproj -c Release -o %LOCALAPPDATA%\YataFork\app` from the clone, create a Start Menu shortcut named "Yata" pointing to %LOCALAPPDATA%\YataFork\app\Yata.exe, launch it, and tell me to turn on "Start with Windows" in Yata's Settings (tray icon).
