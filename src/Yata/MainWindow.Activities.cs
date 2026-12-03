@@ -420,8 +420,8 @@ public partial class MainWindow
     private BubbleItem? PickBubble(DateTime now)
     {
         var activities = _activities.Items;
-        bool eventWaits = _state != null && _upcomingEvent != null;
-        bool focusWaits = _state != null && _focus.IsActive;
+        bool eventWaits = MediaInCompact && _upcomingEvent != null;
+        bool focusWaits = MediaInCompact && _focus.IsActive;
         int others = activities.Count + (eventWaits ? 1 : 0) + (focusWaits ? 1 : 0) - 1;
 
         var top = activities.FirstOrDefault();

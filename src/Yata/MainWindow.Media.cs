@@ -49,10 +49,54 @@ public partial class MainWindow
     // The compact line waiting for the outgoing one to slide away; null when no swap is running.
     private string? _incomingCompactText;
 
+    // Fork: the closed notch shows the song only for a moment when one starts (play, resume, next
+    // track), then goes back to the clock; the open notch keeps the full player.
+    private static readonly TimeSpan MediaPeek = TimeSpan.FromSeconds(5);
+    private readonly DispatcherTimer _mediaPeekTimer = new() { Interval = MediaPeek };
+    private bool _mediaPeek;
+
+    /// <summary>Fork: whether the closed notch shows the song right now.</summary>
+    private bool MediaInCompact => _state != null && _mediaPeek;
+
+    private void StartMediaPeek()
+    {
+        _mediaPeek = true;
+        _mediaPeekTimer.Stop();
+        _mediaPeekTimer.Start();
+    }
+
+    private void EndMediaPeek()
+    {
+        _mediaPeekTimer.Stop();
+        if (!_mediaPeek)
+            return;
+        _mediaPeek = false;
+        RefreshCompactOwner();
+    }
+
+    /// <summary>Media took the closed notch or gave it back: clock, countdown, bubble and art follow.</summary>
+    private void RefreshCompactOwner()
+    {
+        CompactArt.Visibility = MediaInCompact && _artwork != null ? Visibility.Visible : Visibility.Collapsed;
+        UpdateCompactTimer();
+        UpdateClock();
+        UpdateCompactText();
+        UpdateTargets();
+        UpdateCompanion();
+    }
+
     private void OnMediaChanged()
     {
         var previous = _state;
         _state = _media.Current;
+
+        // A song starting (from nothing, from pause, or a new track while playing) gets its moment.
+        bool started = _state?.IsPlaying == true &&
+                       (previous?.IsPlaying != true || previous.Title != _state.Title || previous.Artist != _state.Artist);
+        if (started)
+            StartMediaPeek();
+        else if (_state == null)
+            _mediaPeek = false;
 
         if (_state != null)
         {
@@ -90,17 +134,18 @@ public partial class MainWindow
         RefreshProgress();
         UpdateLyricsTimer();
         UpdateLyricLine();
+        CompactArt.Visibility = MediaInCompact && _artwork != null ? Visibility.Visible : Visibility.Collapsed;
         UpdateCompactText();
         UpdateCompanion();
     }
 
     private void UpdateCompactText()
     {
-        if (_state == null)
+        if (!MediaInCompact)
             return; // The clock owns the compact text.
 
         string? line = _lyrics != null && _lyricIndex >= 0 ? _lyrics.Lines[_lyricIndex].Text : null;
-        SetCompactText(string.IsNullOrWhiteSpace(line) ? _state.Title : line);
+        SetCompactText(string.IsNullOrWhiteSpace(line) ? _state!.Title : line);
     }
 
     /// <summary>
@@ -154,9 +199,9 @@ public partial class MainWindow
     private void UpdateCompactTimer()
     {
         bool active = _focus.IsActive;
-        CompactTimer.Visibility = active && _state == null ? Visibility.Visible : Visibility.Collapsed;
+        CompactTimer.Visibility = active && !MediaInCompact ? Visibility.Visible : Visibility.Collapsed;
         bool nodding = MusicRaven.Visibility == Visibility.Visible;
-        Equalizer.Visibility = _state != null && !nodding ? Visibility.Visible : Visibility.Collapsed;
+        Equalizer.Visibility = MediaInCompact && !nodding ? Visibility.Visible : Visibility.Collapsed;
 
         var remaining = _focus.Remaining;
         CompactTimerText.Text = $"{(int)remaining.TotalMinutes:00}:{remaining.Seconds:00}";
@@ -233,8 +278,8 @@ public partial class MainWindow
     {
         CompactArtBrush.ImageSource = image;
         ExpandedArtBrush.ImageSource = image;
-        CompactArt.Visibility = image != null ? Visibility.Visible : Visibility.Collapsed;
         _artwork = image;
+        CompactArt.Visibility = MediaInCompact && image != null ? Visibility.Visible : Visibility.Collapsed;
         ApplyAccent();
     }
 
@@ -299,6 +344,7 @@ public partial class MainWindow
     private void BuildEqualizer()
     {
         _equalizerTimer.Tick += (_, _) => StepEqualizer();
+        _mediaPeekTimer.Tick += (_, _) => EndMediaPeek();
         foreach (var _ in EqualizerSteps)
         {
             Equalizer.Children.Add(new Rectangle

@@ -784,15 +784,17 @@ public partial class MainWindow : Window
     {
         bool hasMedia = _state != null;
         bool hasLyrics = hasMedia && _lyrics != null;
+        // Fork: the closed notch shows the song only during its 5 s peek; the open notch always does.
+        bool compactMedia = MediaInCompact;
         bool ambient = _ambientShown && _state?.IsPlaying != true;
         var weather = _weather.Current;
         // The idle clock's companion; gives way to media, the focus countdown and an upcoming event.
-        bool compactWeather = weather != null && !hasMedia && !_focus.IsActive && _upcomingText == null;
+        bool compactWeather = weather != null && !compactMedia && !_focus.IsActive && _upcomingText == null;
         // Same place and rules as the weather; when both are on, the stats take the closed notch.
-        bool compactStats = _stats.Current != null && !hasMedia && !_focus.IsActive && _upcomingText == null;
+        bool compactStats = _stats.Current != null && !compactMedia && !_focus.IsActive && _upcomingText == null;
         compactWeather &= !compactStats;
-        Size compact = hasLyrics ? CompactLyrics
-                     : hasMedia ? CompactMedia
+        Size compact = compactMedia && hasLyrics ? CompactLyrics
+                     : compactMedia ? CompactMedia
                      : ambient ? CompactAmbient
                      : _upcomingText != null ? EventCompact()
                      : _focus.IsActive ? CompactIdleTimer
@@ -899,13 +901,18 @@ public partial class MainWindow : Window
                 right = Math.Max(right, part.DesiredSize.Width + part.Margin.Left + part.Margin.Right);
         }
         double side = Math.Max(left, right);
+        // Fork: the stats are wide; mirroring them on the left squeezed the clock to "...". The clock
+        // takes the room on the left instead, and the stats keep only their own on the right.
+        bool stats = CompactStats.Visibility == Visibility.Visible && left == 0;
+        double leftSide = stats ? 0 : side;
+        double rightSide = stats ? right : side;
         var columns = CompactView.ColumnDefinitions;
-        if (columns[0].MinWidth != side)
-            columns[0].MinWidth = side;
-        if (columns[2].MinWidth != side)
-            columns[2].MinWidth = side;
+        if (columns[0].MinWidth != leftSide)
+            columns[0].MinWidth = leftSide;
+        if (columns[2].MinWidth != rightSide)
+            columns[2].MinWidth = rightSide;
         // A gap only where something sits beside the text, so both ends are 12 px from the edge.
-        var margin = new Thickness(side > 0 ? 8 : 0, 0, side > 0 ? 8 : 0, 0);
+        var margin = new Thickness(leftSide > 0 ? 8 : 0, 0, rightSide > 0 ? 8 : 0, 0);
         if (CompactMarquee.Margin != margin)
             CompactMarquee.Margin = margin;
     }
@@ -1149,7 +1156,7 @@ public partial class MainWindow : Window
 
         _upcomingEvent = Settings.CalendarInCompact ? CalendarReminders.NextWithin(_calendar.Events, now, UpcomingWindow) : null;
         string? upcoming = null;
-        if (_state == null && _upcomingEvent is CalendarEvent next)
+        if (!MediaInCompact && _upcomingEvent is CalendarEvent next)
             upcoming = $"{next.Title} {CalendarReminders.Until(next.Start, now)}";
         if (upcoming != _upcomingText)
         {
@@ -1158,7 +1165,7 @@ public partial class MainWindow : Window
         }
         _upcomingText = upcoming;
 
-        if (_state == null)
+        if (!MediaInCompact)
             SetCompactText(upcoming ?? time);
 
         IdleClock.Text = time;

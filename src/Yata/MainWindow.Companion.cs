@@ -39,7 +39,7 @@ public partial class MainWindow
         bool idle = Settings.CompanionEnabled && _presence.State != Presence.Active;
 
         // Music still playing while you're away: Yata takes the equalizer's slot and nods along.
-        bool nodding = idle && _state?.IsPlaying == true && !_focus.IsActive;
+        bool nodding = idle && _state?.IsPlaying == true && !_focus.IsActive && MediaInCompact;
         MusicRaven.Visibility = nodding ? Visibility.Visible : Visibility.Collapsed;
         if (nodding)
             _musicRaven.Nod();
