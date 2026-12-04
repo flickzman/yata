@@ -33,7 +33,7 @@ You need Windows 10 (version 2004 or newer) or Windows 11, 64-bit. You don't nee
 irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1 | iex
 ```
 
-It installs everything it needs, adds Yata to the Start Menu and starts it. If you received a Google key file, put it in your Downloads folder first and it's picked up automatically. Paste the same line again to update. Add `-FromSource` to build the latest code instead (see the [README](../README.md#install-this-fork) for that form).
+It installs everything it needs, adds Yata to the Start Menu, sets it to start first when you sign in (a Task Scheduler task, see §2.5) and starts it. If you received a Google key file, put it in your Downloads folder first and it's picked up automatically. Paste the same line again to update. Add `-FromSource` to build the latest code instead (see the [README](../README.md#install-this-fork) for that form).
 
 **If you have Claude Code** (or another AI coding agent), paste this one line into it:
 

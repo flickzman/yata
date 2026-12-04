@@ -11,7 +11,8 @@
 #>
 param(
     [switch]$FromSource,   # build the system-stats branch instead of downloading the release
-    [switch]$NoLaunch      # don't start Yata at the end
+    [switch]$NoLaunch,     # don't start Yata at the end
+    [switch]$NoLogonTask   # don't create the "Yata Notch" sign-in task
 )
 
 $ErrorActionPreference = 'Stop'
@@ -160,7 +161,31 @@ $s.Description = 'Yata Notch (fork)'
 $s.Save()
 Ok $lnk
 
-# --- 3. Google key (optional) ------------------------------------------------------------------
+# --- 3. Start at sign-in ---------------------------------------------------------------------------
+# A Task Scheduler logon task starts Yata before the Run-key startup apps, so the notch is the
+# first thing up. Yata is single-instance, so this is harmless next to "Start with Windows".
+$TaskName = 'Yata Notch'
+$hasTask = $false
+if (-not $NoLogonTask) {
+    Step 'Start at sign-in (Task Scheduler)'
+    try {
+        $user = "$env:USERDOMAIN\$env:USERNAME"
+        $action = New-ScheduledTaskAction -Execute $Exe -Argument '--autostart' -WorkingDirectory $AppDir
+        $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
+        $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew `
+            -Priority 4 -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
+        $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+        Register-ScheduledTask -TaskName $TaskName -Description 'Starts Yata Notch (fork) at sign-in, before other startup apps.' `
+            -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
+        $hasTask = $true
+        Ok "Task '$TaskName' starts Yata every time you sign in."
+    } catch {
+        Note "Couldn't create the sign-in task ($($_.Exception.Message))."
+        Note 'Use Settings -> "Start with Windows" in Yata instead.'
+    }
+}
+
+# --- 4. Google key (optional) ------------------------------------------------------------------
 Step 'Google Calendar / Tasks key'
 $keyDest = Join-Path $DataDir 'google-client.json'
 if (Test-Path $keyDest) {
@@ -185,18 +210,21 @@ if (Test-Path $keyDest) {
     }
 }
 
-# --- 4. Launch -----------------------------------------------------------------------------------
+# --- 5. Launch -----------------------------------------------------------------------------------
 if (-not $NoLaunch) {
     Step 'Starting Yata'
     Stop-Yata
-    Start-Process $Exe
+    # Through the task when there is one: it runs outside any sandboxed terminal (e.g. an app-packaged one).
+    if ($hasTask) { Start-ScheduledTask -TaskName $TaskName } else { Start-Process $Exe }
     Ok 'Running. Look at the top of your screen.'
 }
 
+$startStep = if ($hasTask) { 'Yata now starts by itself at sign-in (task "Yata Notch"); no need for "Start with Windows".' }
+             else { 'Tray icon (double-click) -> Settings -> turn on "Start with Windows".' }
 Write-Host @"
 
 Done. Next steps:
-  1. Tray icon (double-click) -> Settings -> turn on "Start with Windows".
+  1. $startStep
   2. Settings -> Updates: keep "New version notice" OFF (it would replace this fork with the official app).
   3. Google: Settings -> Google -> Connect with Google. On "Google hasn't verified this app"
      click Advanced -> Go to Yata (unsafe) -> Allow. Then pick calendars and a task list.

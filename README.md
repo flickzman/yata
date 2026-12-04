@@ -54,7 +54,7 @@ Windows 10 (2004+) or 11, x64. No administrator rights needed; everything goes i
 irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1 | iex
 ```
 
-[`install.ps1`](install.ps1) installs the .NET 10 Desktop Runtime if it's missing and downloads the latest release, checking its SHA-256. It then puts Yata in `%LOCALAPPDATA%\YataFork\app` and adds a Start Menu shortcut. If a Google key (`google-client.json` or `client_secret_*.json`) is in your Downloads folder, it copies that too. Finally it starts Yata. Run the same line again to update.
+[`install.ps1`](install.ps1) installs the .NET 10 Desktop Runtime if it's missing and downloads the latest release, checking its SHA-256. It then puts Yata in `%LOCALAPPDATA%\YataFork\app`, adds a Start Menu shortcut and a "Yata Notch" sign-in task (so the notch starts first, before other startup apps). If a Google key (`google-client.json` or `client_secret_*.json`) is in your Downloads folder, it copies that too. Finally it starts Yata. Run the same line again to update.
 
 To build the latest code instead of the release (installs the .NET SDK and Git, no SmartScreen at all):
 
