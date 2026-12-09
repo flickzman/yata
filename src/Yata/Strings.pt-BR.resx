@@ -265,6 +265,8 @@
   <data name="Agenda_NothingLeft" xml:space="preserve"><value>Nada mais na agenda hoje nem amanhã</value></data>
   <data name="Agenda_PreviousMonth" xml:space="preserve"><value>Mês anterior</value></data>
   <data name="Agenda_NextMonth" xml:space="preserve"><value>Próximo mês</value></data>
+  <data name="Agenda_ShowMonth" xml:space="preserve"><value>Mostrar mês</value></data>
+  <data name="Agenda_ShowList" xml:space="preserve"><value>Mostrar lista</value></data>
   <data name="Agenda_BackToToday" xml:space="preserve"><value>Voltar para hoje</value></data>
   <data name="Agenda_NothingOn" xml:space="preserve"><value>Nada em {0:dddd, d 'de' MMMM}</value></data>
   <data name="Agenda_NewPlaceholder" xml:space="preserve"><value>Adicionar em {0:ddd d MMM} · ex.: 18:30 Academia</value></data>
