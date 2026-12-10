@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Fork: release builds don't carry the folder they were built in (it holds the Windows user name).
+    Paths under the repository become /_/ in the DLLs and PDBs, as in CI builds.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DeterministicSourcePaths>true</DeterministicSourcePaths>
+    <!-- CsWinRT's IID optimizer rewrites the DLL and stamps its own obj\ path into it, unmapped.
+         Without it WinRT interface IDs are computed once at first use instead: no visible cost. -->
+    <CsWinRTIIDOptimizerOptOut>true</CsWinRTIIDOptimizerOptOut>
+  </PropertyGroup>
+</Project>

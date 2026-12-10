@@ -117,6 +117,8 @@ else {
     $zipAsset = $rel.assets | Where-Object name -like '*win-x64.zip' | Select-Object -First 1
     $sumAsset = $rel.assets | Where-Object name -eq 'SHA256SUMS.txt' | Select-Object -First 1
     if (-not $zipAsset) { throw "Release $($rel.tag_name) has no win-x64 zip. Try again with -FromSource." }
+    # No checksum, no install: a download that can't be checked isn't run.
+    if (-not $sumAsset) { throw "Release $($rel.tag_name) has no SHA256SUMS.txt, so the download can't be checked. Not installing; try again with -FromSource." }
     Ok "$($rel.tag_name): $($zipAsset.name)"
 
     Step 'Downloading and checking'
@@ -125,17 +127,13 @@ else {
     try {
         $zip = Join-Path $tmp $zipAsset.name
         Invoke-WebRequest $zipAsset.browser_download_url -OutFile $zip -UseBasicParsing
-        if ($sumAsset) {
-            $raw = (Invoke-WebRequest $sumAsset.browser_download_url -UseBasicParsing).Content
-            $sums = if ($raw -is [byte[]]) { [Text.Encoding]::UTF8.GetString($raw) } else { [string]$raw }
-            $line = $sums -split "`r?`n" | Where-Object { $_ -match [regex]::Escape($zipAsset.name) } | Select-Object -First 1
-            $expected = ($line -split '\s+')[0]
-            $actual = (Get-FileHash $zip -Algorithm SHA256).Hash
-            if (-not $expected -or $expected -ne $actual) { throw "Checksum mismatch for $($zipAsset.name). Not installing." }
-            Ok 'SHA-256 matches'
-        } else {
-            Note 'No SHA256SUMS.txt in this release; skipping the checksum.'
-        }
+        $raw = (Invoke-WebRequest $sumAsset.browser_download_url -UseBasicParsing).Content
+        $sums = if ($raw -is [byte[]]) { [Text.Encoding]::UTF8.GetString($raw) } else { [string]$raw }
+        $line = $sums -split "`r?`n" | Where-Object { $_ -match [regex]::Escape($zipAsset.name) } | Select-Object -First 1
+        $expected = ($line -split '\s+')[0]
+        $actual = (Get-FileHash $zip -Algorithm SHA256).Hash
+        if (-not $expected -or $expected -ne $actual) { throw "Checksum mismatch for $($zipAsset.name). Not installing." }
+        Ok 'SHA-256 matches'
 
         $unz = Join-Path $tmp 'unzipped'
         Expand-Archive $zip $unz -Force
