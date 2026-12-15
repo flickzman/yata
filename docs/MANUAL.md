@@ -1,6 +1,6 @@
 # Yata Notch (fork): user manual
 
-This manual covers the [flickzman/yata](https://github.com/flickzman/yata) fork, branch `system-stats`. It has three parts. Read the one that fits you:
+This manual covers the [flickzman/yata](https://github.com/flickzman/yata) fork, branch `lab`. It has three parts. Read the one that fits you:
 
 | Part | For | What's in it |
 |---|---|---|
@@ -30,7 +30,7 @@ You need Windows 10 (version 2004 or newer) or Windows 11, 64-bit. You don't nee
 **Quickest: one paste.** Open PowerShell (Win+R → `powershell` → Enter) and paste:
 
 ```powershell
-irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1 | iex
+irm https://raw.githubusercontent.com/flickzman/yata/lab/install.ps1 | iex
 ```
 
 It installs everything it needs, adds Yata to the Start Menu, sets it to start first when you sign in (a Task Scheduler task, see §2.5) and starts it. If you received a Google key file, put it in your Downloads folder first and it's picked up automatically. Paste the same line again to update. Add `-FromSource` to build the latest code instead (see the [README](../README.md#install-this-fork) for that form).
@@ -38,14 +38,14 @@ It installs everything it needs, adds Yata to the Start Menu, sets it to start f
 **If you have Claude Code** (or another AI coding agent), paste this one line into it:
 
 ```text
-Install my friend's Yata Notch fork on this Windows PC: if `dotnet --list-sdks` shows no 10.x SDK, install it with `winget install --id Microsoft.DotNet.SDK.10 -e --accept-source-agreements --accept-package-agreements`; then clone https://github.com/flickzman/yata.git (branch system-stats) into %LOCALAPPDATA%\YataFork\src (or git pull if it already exists), stop any running Yata.exe, run `dotnet publish src\Yata\Yata.csproj -c Release -o %LOCALAPPDATA%\YataFork\app` from the clone, create a Start Menu shortcut named "Yata" pointing to %LOCALAPPDATA%\YataFork\app\Yata.exe, launch it, and tell me to turn on "Start with Windows" in Yata's Settings (tray icon).
+Install my friend's Yata Notch fork on this Windows PC: if `dotnet --list-sdks` shows no 10.x SDK, install it with `winget install --id Microsoft.DotNet.SDK.10 -e --accept-source-agreements --accept-package-agreements`; then clone https://github.com/flickzman/yata.git (branch lab) into %LOCALAPPDATA%\YataFork\src (or git pull if it already exists), stop any running Yata.exe, run `dotnet publish src\Yata\Yata.csproj -c Release -o %LOCALAPPDATA%\YataFork\app` from the clone, create a Start Menu shortcut named "Yata" pointing to %LOCALAPPDATA%\YataFork\app\Yata.exe, launch it, and tell me to turn on "Start with Windows" in Yata's Settings (tray icon).
 ```
 
 **Without an agent**, open PowerShell and run these four lines one at a time:
 
 ```powershell
 winget install --id Microsoft.DotNet.SDK.10 -e
-git clone -b system-stats https://github.com/flickzman/yata.git "$env:LOCALAPPDATA\YataFork\src"
+git clone -b lab https://github.com/flickzman/yata.git "$env:LOCALAPPDATA\YataFork\src"
 dotnet publish "$env:LOCALAPPDATA\YataFork\src\src\Yata\Yata.csproj" -c Release -o "$env:LOCALAPPDATA\YataFork\app"
 & "$env:LOCALAPPDATA\YataFork\app\Yata.exe"
 ```
@@ -148,7 +148,7 @@ A **bubble** (a second small pill beside the notch) carries what doesn't fit, su
 
 | Path | What |
 |---|---|
-| `%LOCALAPPDATA%\YataFork\src` | Source clone (branch `system-stats`) |
+| `%LOCALAPPDATA%\YataFork\src` | Source clone (branch `lab`) |
 | `%LOCALAPPDATA%\YataFork\app\Yata.exe` | The app (and `yata-cli.exe`) |
 | `%LOCALAPPDATA%\Yata\data.json` | Tasks, water, focus history, shelf, all settings |
 | `%LOCALAPPDATA%\Yata\google-client.json` | Your Google OAuth client (fork feature: no rebuild needed) |
@@ -230,7 +230,7 @@ if (-not (dotnet --list-sdks 2>$null | Select-String '^10\.')) {
 }
 # 2. Source
 $src = "$env:LOCALAPPDATA\YataFork\src"
-if (Test-Path "$src\.git") { git -C $src pull --ff-only } else { git clone -b system-stats https://github.com/flickzman/yata.git $src }
+if (Test-Path "$src\.git") { git -C $src pull --ff-only } else { git clone -b lab https://github.com/flickzman/yata.git $src }
 # 3. Build (stop the running app first, or the copy fails)
 Stop-Process -Name Yata -ErrorAction SilentlyContinue
 dotnet publish "$src\src\Yata\Yata.csproj" -c Release -o "$env:LOCALAPPDATA\YataFork\app"

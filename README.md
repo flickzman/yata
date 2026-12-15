@@ -20,7 +20,7 @@ Open source, no account and no telemetry.
 
 ## What this fork adds
 
-Branch [`system-stats`](https://github.com/flickzman/yata/tree/system-stats).
+Branch [`lab`](https://github.com/flickzman/yata/tree/lab): akaneni's main plus this fork's additions, merged daily. [`main`](https://github.com/flickzman/yata/tree/main) is an untouched copy of akaneni's main; `system-stats` is lab's old name and follows it.
 
 - **System stats**: CPU and RAM beside the idle clock; open the notch with nothing playing for the full line, `CPU 12% · GPU 30% · RAM 9.1 / 15.7 GB · Standby 3.2 GB`. GPU is the busiest engine of the busiest GPU, like Task Manager; **Standby** is the cached memory that tools like ISLC clear. Read once a second from Windows' own performance counters (`pdh.dll`) off the UI thread; nothing leaves the PC. Settings → **System** turns it off.
 - **A full closed notch**: with nothing playing, the pill shows **weather · clock · CPU/RAM**. When a song starts (play, resume or a new track), the closed notch shows it for **5 seconds**, then gives the clock back. The open notch keeps the full player the whole time.
@@ -51,7 +51,7 @@ Windows 10 (2004+) or 11, x64. No administrator rights needed; everything goes i
 **One paste.** Open PowerShell (Win+R → `powershell` → Enter) and paste:
 
 ```powershell
-irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1 | iex
+irm https://raw.githubusercontent.com/flickzman/yata/lab/install.ps1 | iex
 ```
 
 [`install.ps1`](install.ps1) installs the .NET 10 Desktop Runtime if it's missing and downloads the latest release, checking its SHA-256. It then puts Yata in `%LOCALAPPDATA%\YataFork\app`, adds a Start Menu shortcut and a "Yata Notch" sign-in task (so the notch starts first, before other startup apps). If a Google key (`google-client.json` or `client_secret_*.json`) is in your Downloads folder, it copies that too. Finally it starts Yata. Run the same line again to update.
@@ -59,20 +59,20 @@ irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1 | 
 To build the latest code instead of the release (installs the .NET SDK and Git, no SmartScreen at all):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1))) -FromSource
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/flickzman/yata/lab/install.ps1))) -FromSource
 ```
 
 **With Claude Code**, paste this one line (builds from source; needs the **.NET 10 SDK**):
 
 ```text
-Install my friend's Yata Notch fork on this Windows PC: if `dotnet --list-sdks` shows no 10.x SDK, install it with `winget install --id Microsoft.DotNet.SDK.10 -e --accept-source-agreements --accept-package-agreements`; then clone https://github.com/flickzman/yata.git (branch system-stats) into %LOCALAPPDATA%\YataFork\src (or git pull if it already exists), stop any running Yata.exe, run `dotnet publish src\Yata\Yata.csproj -c Release -o %LOCALAPPDATA%\YataFork\app` from the clone, create a Start Menu shortcut named "Yata" pointing to %LOCALAPPDATA%\YataFork\app\Yata.exe, launch it, and tell me to turn on "Start with Windows" in Yata's Settings (tray icon).
+Install my friend's Yata Notch fork on this Windows PC: if `dotnet --list-sdks` shows no 10.x SDK, install it with `winget install --id Microsoft.DotNet.SDK.10 -e --accept-source-agreements --accept-package-agreements`; then clone https://github.com/flickzman/yata.git (branch lab) into %LOCALAPPDATA%\YataFork\src (or git pull if it already exists), stop any running Yata.exe, run `dotnet publish src\Yata\Yata.csproj -c Release -o %LOCALAPPDATA%\YataFork\app` from the clone, create a Start Menu shortcut named "Yata" pointing to %LOCALAPPDATA%\YataFork\app\Yata.exe, launch it, and tell me to turn on "Start with Windows" in Yata's Settings (tray icon).
 ```
 
 **By hand**, in PowerShell:
 
 ```powershell
 winget install --id Microsoft.DotNet.SDK.10 -e
-git clone -b system-stats https://github.com/flickzman/yata.git "$env:LOCALAPPDATA\YataFork\src"
+git clone -b lab https://github.com/flickzman/yata.git "$env:LOCALAPPDATA\YataFork\src"
 dotnet publish "$env:LOCALAPPDATA\YataFork\src\src\Yata\Yata.csproj" -c Release -o "$env:LOCALAPPDATA\YataFork\app"
 & "$env:LOCALAPPDATA\YataFork\app\Yata.exe"
 ```

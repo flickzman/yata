@@ -1,11 +1,17 @@
-# Fork only: keeps system-stats (this fork's default branch) up to date with akaneni/yata's main,
-# with the fork's own additions on top. Daily, and by hand from the Actions tab.
+# Fork only. Branches:
+#   main          an exact copy of akaneni/yata's main (never commit to it here).
+#   lab           akaneni/yata's main plus this fork's own additions; where the work happens.
+#   system-stats  the old name of lab, kept equal to it so installs and links that use it keep working.
 #
-# - Already up to date: nothing happens.
-# - Merges cleanly, builds and the tests pass: the merge is pushed to system-stats.
-# - Conflicts, or the merge breaks the build or the tests: nothing is pushed and the run fails
+# Daily, and by hand from the Actions tab:
+# - main is fast-forwarded to akaneni/yata's main.
+# - Already in lab: nothing else happens.
+# - Merges into lab cleanly, builds and the tests pass: lab (and system-stats) are pushed.
+# - Conflicts, or the merge breaks the build or the tests: lab is left as it is and the run fails
 #   (GitHub emails a failed run). The run summary lists the conflicting files; merge by hand with
 #   tools/sync-upstream.ps1 -Merge.
+# A merge that changes files in .github/workflows can't be pushed with this workflow's token: the
+# run fails the same way and the merge is done by hand.
 name: Sync upstream
 
 on:
@@ -25,33 +31,44 @@ jobs:
     if: github.repository != 'akaneni/yata'
     runs-on: windows-latest
     env:
-      BRANCH: system-stats
+      LAB: lab
+      ALIAS: system-stats
       UPSTREAM: https://github.com/akaneni/yata.git
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.BRANCH }}
+          ref: ${{ env.LAB }}
           fetch-depth: 0
 
-      - name: Merge upstream main
+      - name: Mirror main
+        shell: pwsh
+        run: |
+          git remote add upstream $env:UPSTREAM
+          git fetch upstream main --quiet
+          # Fast-forward only: if akaneni/yata ever rewrites main, this fails instead of losing anything.
+          git push origin upstream/main:refs/heads/main
+          if ($LASTEXITCODE -ne 0) {
+            "main couldn't be fast-forwarded to akaneni/yata main: look at it by hand." >> $env:GITHUB_STEP_SUMMARY
+            exit 1
+          }
+
+      - name: Merge upstream main into lab
         id: merge
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote add upstream $env:UPSTREAM
-          git fetch upstream main --quiet
           $new = git log --oneline --no-merges HEAD..upstream/main
           if (-not $new) {
-            "Already up to date with akaneni/yata main." >> $env:GITHUB_STEP_SUMMARY
+            "lab already has everything in akaneni/yata main." >> $env:GITHUB_STEP_SUMMARY
             "merged=false" >> $env:GITHUB_OUTPUT
             exit 0
           }
           "## New in akaneni/yata main" >> $env:GITHUB_STEP_SUMMARY
           $new | ForEach-Object { "- $_" } >> $env:GITHUB_STEP_SUMMARY
-          git merge --no-edit -m "Merge upstream main into the fork" upstream/main
+          git merge --no-edit -m "Merge upstream main into lab" upstream/main
           if ($LASTEXITCODE -ne 0) {
-            "## Conflicts (nothing pushed)" >> $env:GITHUB_STEP_SUMMARY
+            "## Conflicts (lab not changed)" >> $env:GITHUB_STEP_SUMMARY
             git diff --name-only --diff-filter=U | ForEach-Object { "- ``$_``" } >> $env:GITHUB_STEP_SUMMARY
             "Merge by hand: ``./tools/sync-upstream.ps1 -Merge``" >> $env:GITHUB_STEP_SUMMARY
             git merge --abort
@@ -72,9 +89,19 @@ jobs:
         if: steps.merge.outputs.merged == 'true'
         run: dotnet test -c Release --no-build --nologo
 
-      - name: Push
+      - name: Push lab
         if: steps.merge.outputs.merged == 'true'
         shell: pwsh
         run: |
-          git push origin "HEAD:$env:BRANCH"
-          "Merged and pushed to ``$env:BRANCH``." >> $env:GITHUB_STEP_SUMMARY
+          git push origin "HEAD:$env:LAB"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "Merged and pushed to ``$env:LAB``." >> $env:GITHUB_STEP_SUMMARY
+
+      # Every run, so a commit pushed to lab by hand reaches the old name by the next day too.
+      - name: Keep system-stats equal to lab
+        shell: pwsh
+        run: |
+          git fetch origin $env:LAB $env:ALIAS --quiet
+          if ((git rev-parse "origin/$env:LAB") -ne (git rev-parse "origin/$env:ALIAS")) {
+            git push origin "origin/$($env:LAB):refs/heads/$env:ALIAS"
+          }

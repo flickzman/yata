@@ -2,15 +2,15 @@
   Yata Notch (fork) - one-paste installer and updater for Windows 10/11 x64.
 
   Paste into PowerShell (no admin needed):
-    irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1 | iex
+    irm https://raw.githubusercontent.com/flickzman/yata/lab/install.ps1 | iex
 
   Latest code instead of the latest release (installs the .NET SDK and Git, then builds):
-    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/flickzman/yata/system-stats/install.ps1))) -FromSource
+    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/flickzman/yata/lab/install.ps1))) -FromSource
 
   Run it again any time to update. Your settings and data in %LOCALAPPDATA%\Yata are kept.
 #>
 param(
-    [switch]$FromSource,   # build the system-stats branch instead of downloading the release
+    [switch]$FromSource,   # build the lab branch instead of downloading the release
     [switch]$NoLaunch,     # don't start Yata at the end
     [switch]$NoLogonTask   # don't create the "Yata Notch" sign-in task
 )
@@ -20,7 +20,7 @@ $ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest is much faster wi
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $Repo    = 'flickzman/yata'
-$Branch  = 'system-stats'
+$Branch  = 'lab'
 $Root    = Join-Path $env:LOCALAPPDATA 'YataFork'
 $AppDir  = Join-Path $Root 'app'
 $SrcDir  = Join-Path $Root 'src'

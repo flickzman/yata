@@ -1,16 +1,19 @@
 # Fork only: brings this checkout up to date and rebuilds the Yata that runs from it.
+# Branches (see .github/workflows/sync-upstream.yml): main = akaneni/yata's main, untouched;
+# lab = main plus this fork's additions, where the work happens; system-stats = old name of lab.
 #
-#   ./tools/sync-upstream.ps1            Pull system-stats from the fork (where the daily "Sync upstream"
-#                                        workflow pushes akaneni/yata's main), rebuild bin\Release and restart
-#                                        Yata through its "Yata Notch" scheduled task. Nothing to pull: no rebuild.
+#   ./tools/sync-upstream.ps1            Pull lab from the fork (where the daily "Sync upstream" workflow
+#                                        merges akaneni/yata's main), rebuild bin\Release and restart Yata
+#                                        through its "Yata Notch" scheduled task. Nothing to pull: no rebuild.
 #   ./tools/sync-upstream.ps1 -Merge     Also merge akaneni/yata's main here (for when the workflow hit
 #                                        conflicts). Stops at a conflict, to be resolved and committed by hand.
-#   ./tools/sync-upstream.ps1 -Mine      List the fork's own commits that akaneni/yata doesn't have yet.
+#   ./tools/sync-upstream.ps1 -Mine      List lab's own commits that akaneni/yata doesn't have yet.
 #   -Force                               Rebuild even when nothing changed.
 param([switch]$Merge, [switch]$Mine, [switch]$Force)
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
-$branch = "system-stats"
+$branch = "lab"
+$alias = "system-stats"
 Set-Location $root
 
 if (-not (git remote | Select-String -Quiet '^upstream$')) {
@@ -18,6 +21,11 @@ if (-not (git remote | Select-String -Quiet '^upstream$')) {
 }
 git fetch origin --quiet
 git fetch upstream --quiet
+# The local main follows the mirror (moved without checking it out; only ever fast-forwards).
+if ((git branch --show-current) -ne "main" -and (git rev-parse --verify --quiet main)) {
+    git merge-base --is-ancestor main upstream/main
+    if ($LASTEXITCODE -eq 0) { git branch -f main upstream/main | Out-Null }
+}
 
 if ($Mine) {
     # A fork commit counts as upstream when upstream has a commit with the same title (a merged PR)
@@ -45,7 +53,7 @@ if ($Merge) {
     $new = git log --oneline --no-merges HEAD..upstream/main
     if ($new) {
         Write-Host "New in akaneni/yata main:"; $new | ForEach-Object { Write-Host "  $_" }
-        git merge --no-edit -m "Merge upstream main into the fork" upstream/main
+        git merge --no-edit -m "Merge upstream main into lab" upstream/main
         if ($LASTEXITCODE -ne 0) {
             Write-Host "Conflicts in:" -ForegroundColor Yellow
             git diff --name-only --diff-filter=U | ForEach-Object { Write-Host "  $_" }
@@ -71,6 +79,6 @@ if ($LASTEXITCODE -ne 0) { throw "Build failed." }
 # Through the task, so Yata never starts as a child of this shell (or of an app's sandboxed AppData).
 Start-ScheduledTask -TaskName "Yata Notch"
 if ($Merge -and (git rev-parse HEAD) -ne (git rev-parse "origin/$branch")) {
-    git push origin $branch
+    git push origin $branch "${branch}:refs/heads/$alias"
 }
 Write-Host "Yata $((Select-String src\Yata\Yata.csproj -Pattern '<Version>(.*)</Version>').Matches[0].Groups[1].Value) rebuilt and restarted."
