@@ -60,6 +60,8 @@
   <data name="Settings_NotchMaxWidth" xml:space="preserve"><value>Max width</value></data>
   <data name="Settings_NotchShapeHint" xml:space="preserve"><value>The widest and tallest the notch gets on screen; the open notch stays big enough for its pages. At the top of the range, no limit.</value></data>
   <data name="Settings_NotchMaxHeight" xml:space="preserve"><value>Max height</value></data>
+  <data name="Settings_ResponsiveHover" xml:space="preserve"><value>Responsive hover</value></data>
+  <data name="Settings_ResponsiveHoverHint" xml:space="preserve"><value>Opens without waiting for the mouse to settle, and closes sooner. Opens more easily by accident.</value></data>
   <data name="Settings_CalmMotion" xml:space="preserve"><value>Calm motion</value></data>
   <data name="Settings_CalmMotionHint" xml:space="preserve"><value>The notch opens and closes without the spring's bounce.</value></data>
   <data name="Settings_Accent" xml:space="preserve"><value>Album art color as accent</value></data>
@@ -217,7 +219,7 @@
   <data name="Google_Connect" xml:space="preserve"><value>Connect with Google</value></data>
   <data name="Google_SomeUnchecked" xml:space="preserve"><value>Some permissions were left unchecked; you can allow them here later.</value></data>
   <data name="Calendar_Intro" xml:space="preserve"><value>Shows your upcoming events and reminds you before each one. Read-only.</value></data>
-  <data name="Calendar_Connected" xml:space="preserve"><value>Read-only: your calendars and today's and tomorrow's events stay in memory only.</value></data>
+  <data name="Calendar_Connected" xml:space="preserve"><value>Read-only: your calendars and their events stay in memory only.</value></data>
   <data name="Calendar_Primary" xml:space="preserve"><value>Main calendar</value></data>
   <data name="Tasks_Intro" xml:space="preserve"><value>Syncs the Tasks tab with Google Tasks both ways; open tasks from here go to the list. Reminder times stay in Yata only.</value></data>
   <data name="Tasks_Connected" xml:space="preserve"><value>Completing, adding and removing here also applies on Google. Turning it off removes Google's tasks from the tab.</value></data>
@@ -270,7 +272,7 @@
   <data name="Agenda_ConnectAgain" xml:space="preserve"><value>Connect your Google account again.</value></data>
   <data name="Agenda_SignedOut" xml:space="preserve"><value>See your upcoming Google Calendar events here.</value></data>
   <data name="Agenda_Connect" xml:space="preserve"><value>Connect calendar</value></data>
-  <data name="Agenda_NothingLeft" xml:space="preserve"><value>Nothing else on the calendar today or tomorrow</value></data>
+  <data name="Agenda_NothingLeft" xml:space="preserve"><value>Nothing else on the calendar through the end of next month</value></data>
   <data name="Agenda_PreviousMonth" xml:space="preserve"><value>Previous month</value></data>
   <data name="Agenda_NextMonth" xml:space="preserve"><value>Next month</value></data>
   <data name="Agenda_ShowMonth" xml:space="preserve"><value>Show month</value></data>
@@ -281,7 +283,9 @@
   <data name="Agenda_AddEvent" xml:space="preserve"><value>Add event</value></data>
   <data name="Agenda_AddFailed" xml:space="preserve"><value>Google didn't accept the event. Try again.</value></data>
   <data name="Calendar_AskWritePermission" xml:space="preserve"><value>Allow Yata to add events so it can save this one.</value></data>
-  <data name="Agenda_Free" xml:space="preserve"><value>Calendar clear today and tomorrow</value></data>
+  <data name="Agenda_Free" xml:space="preserve"><value>Calendar clear through the end of next month</value></data>
+  <data name="Agenda_MonthLoading" xml:space="preserve"><value>Reading this month…</value></data>
+  <data name="Agenda_MonthFailed" xml:space="preserve"><value>Couldn't read this month. Trying again in a minute.</value></data>
   <data name="Agenda_Tomorrow" xml:space="preserve"><value>Tomorrow</value></data>
   <data name="Agenda_AllDay" xml:space="preserve"><value>All day</value></data>
   <data name="Agenda_NowUntil" xml:space="preserve"><value>now · until {0:HH:mm}</value></data>

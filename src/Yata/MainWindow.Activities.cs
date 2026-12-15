@@ -293,7 +293,7 @@ public partial class MainWindow
     private void OnActivityPanelMouseLeave(object sender, MouseEventArgs e)
     {
         if (_expanded && !IsCursorOverNotch() && !(TasksPage.HasDraft || AgendaPage.HasDraft))
-            ScheduleExpanded(false, 350);
+            ScheduleExpanded(false, CollapseDelayMs);
     }
 
     private UIElement StripRow(Activity activity)

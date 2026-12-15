@@ -101,6 +101,11 @@ public sealed class SettingsData
     public int NotchMaxWidth { get; set; } = NotchSizes.MaxWidthLimit;
     /// <summary>Fork: the tallest the open notch gets, in px on screen. The default is no cap.</summary>
     public int NotchMaxHeight { get; set; } = NotchSizes.MaxHeightLimit;
+    /// <summary>
+    /// The notch opens without waiting for the mouse to settle, and closes sooner.
+    /// Fork: on by default (this fork always opened instantly before upstream made it a switch).
+    /// </summary>
+    public bool ResponsiveHover { get; set; } = true;
     public bool UseArtworkAccent { get; set; } = true;
     /// <summary>Display the notch sits on (Windows device name); null follows the primary display.</summary>
     public string? Monitor { get; set; }

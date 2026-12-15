@@ -117,8 +117,11 @@ public partial class MainWindow : Window
     private bool _expanded;
     private bool _pendingExpand;
     // Where the mouse was when the hover wait (re)started; it must stay about here to open the notch.
-    // Fork: snappier than upstream (350 ms), still long enough to forgive a mouse that slips off the edge.
-    private const int CollapseDelayMs = 120;
+    private Point _hoverFrom;
+    private const double HoverRestDistance = 8;
+    // How long the notch waits after the mouse leaves before closing: forgives a mouse that slips off
+    // the edge. Responsive hover closes sooner.
+    private int CollapseDelayMs => Settings.ResponsiveHover ? 120 : 350;
     private bool _peeking;
     private bool _animating;
     // --timings: note when the first frame of an opening is drawn (how fast the notch responds).
@@ -234,7 +237,7 @@ public partial class MainWindow : Window
         _newsRaven = new RavenAnimator(NewsRaven);
         _hudRaven = new RavenAnimator(HudRaven);
         _hudRavenLand.Tick += (_, _) => { _hudRavenLand.Stop(); _hudRaven.Land(); };
-        _zzzTimer.Tick += (_, _) => StepZzz();
+        _ambientRaven.Breathed += StepZzz;
         BuildEqualizer();
         _idleRaven = new RavenAnimator(IdleRaven);
         // Hidden for a full-screen app means someone is watching it, not away. Hidden because the
@@ -722,6 +725,7 @@ public partial class MainWindow : Window
     private void ScheduleExpanded(bool expanded, int delayMs)
     {
         _pendingExpand = expanded;
+        _hoverFrom = Mouse.GetPosition(this);
         _hoverTimer.Stop();
         _hoverTimer.Interval = TimeSpan.FromMilliseconds(delayMs);
         _hoverTimer.Start();
@@ -734,9 +738,16 @@ public partial class MainWindow : Window
         {
             if (Bubble.IsMouseOver)
                 return; // Crossed the notch on the way to the bubble: not a reason to open.
-            // Fork: opens as soon as the hover delay is up, even while the mouse is still moving
-            // (upstream waited for it to rest, restarting the wait on every 8 px). A mouse only passing
-            // over the notch has already left, and MouseLeave replaced this with a collapse.
+            // Opens when the mouse rests on the notch, not while it's passing over it (on its way
+            // to the bubble, or across the top of the screen): still moving, the wait starts again.
+            // Responsive hover opens as soon as the delay is up, even while the mouse is still moving.
+            var now = Mouse.GetPosition(this);
+            if (!Settings.ResponsiveHover && (now - _hoverFrom).Length > HoverRestDistance)
+            {
+                _hoverFrom = now;
+                _hoverTimer.Start();
+                return;
+            }
         }
         else if (DragKeepsOpen())
         {
@@ -917,7 +928,6 @@ public partial class MainWindow : Window
     {
         var (stiffness, damping) = (_expanded, Settings.CalmMotion) switch
         {
-            // Fork: stiffer springs settle in roughly 60% of upstream's time, keeping a small overshoot.
             (true, false) => (620.0, 0.78),
             (true, true) => (700.0, 1.0),
             (false, false) => (820.0, 0.9),
@@ -1045,16 +1055,17 @@ public partial class MainWindow : Window
             StartupTimings.Mark("expand-frame");
         }
         var now = ((RenderingEventArgs)e).RenderingTime;
-        if (_lastFrame == TimeSpan.Zero)
+        bool firstFrame = _lastFrame == TimeSpan.Zero;
+        if (firstFrame)
         {
             _lastFrame = now;
-            // Fork: with animations off the notch snaps, so there's nothing to wait a frame for.
+            // With animations off the notch snaps into place, so there's no previous frame to wait for.
             if (!Motion.Reduced)
                 return;
         }
 
         double dt = Math.Min((now - _lastFrame).TotalSeconds, 0.05);
-        if (dt <= 0)
+        if (dt <= 0 && !firstFrame)
             return; // Rendering can fire more than once per frame.
         _lastFrame = now;
         long workStart = FrameTimings.Enabled ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
