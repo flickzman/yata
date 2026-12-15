@@ -52,6 +52,14 @@
   <data name="Settings_HideFromCapture" xml:space="preserve"><value>Hide from recordings and screen sharing</value></data>
   <data name="Settings_HideFromCaptureHint" xml:space="preserve"><value>People watching your screen in a call or recording don't see the notch. You still do.</value></data>
   <data name="Settings_HoverDelay" xml:space="preserve"><value>Open on hover after</value></data>
+  <data name="Settings_NotchSize" xml:space="preserve"><value>Notch size</value></data>
+  <data name="Settings_NotchSizeHint" xml:space="preserve"><value>Scales the whole notch, text included.</value></data>
+  <data name="Settings_NotchSizeSmall" xml:space="preserve"><value>Small</value></data>
+  <data name="Settings_NotchSizeMedium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Settings_NotchSizeLarge" xml:space="preserve"><value>Large</value></data>
+  <data name="Settings_NotchMaxWidth" xml:space="preserve"><value>Max width</value></data>
+  <data name="Settings_NotchShapeHint" xml:space="preserve"><value>The widest and tallest the notch gets on screen; the open notch stays big enough for its pages. At the top of the range, no limit.</value></data>
+  <data name="Settings_NotchMaxHeight" xml:space="preserve"><value>Max height</value></data>
   <data name="Settings_CalmMotion" xml:space="preserve"><value>Calm motion</value></data>
   <data name="Settings_CalmMotionHint" xml:space="preserve"><value>The notch opens and closes without the spring's bounce.</value></data>
   <data name="Settings_Accent" xml:space="preserve"><value>Album art color as accent</value></data>

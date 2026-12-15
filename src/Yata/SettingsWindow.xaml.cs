@@ -56,6 +56,7 @@ public partial class SettingsWindow : Window
         StartupSwitch.IsChecked = Autostart.IsEnabled;
         ShowLanguage();
         ShowMonitor();
+        ShowNotchSize();
         ShowExceptions();
         Activated += (_, _) => ShowExceptions(); // New apps may have been seen maximized meanwhile.
         ShowUpdate();
@@ -497,6 +498,16 @@ public partial class SettingsWindow : Window
         }
         menu.IsOpen = true;
     }
+
+    private void OnNotchSizeClick(object sender, RoutedEventArgs e) =>
+        ShowChoices(NotchSizeButton, NotchSizes.All, NotchSizes.Label,
+            size => size == NotchSizes.Normalize(_store.Settings.NotchSize), chosen =>
+            {
+                _store.Settings.NotchSize = chosen;
+                ShowNotchSize();
+            });
+
+    private void ShowNotchSize() => NotchSizeButton.Content = NotchSizes.Label(_store.Settings.NotchSize);
 
     private void ShowMonitor()
     {
